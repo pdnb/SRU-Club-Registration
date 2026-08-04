@@ -35,6 +35,20 @@ return [
         ],
     ],
 
+    'auth' => [
+        'local_login_enabled' => env('AUTH_LOCAL_LOGIN_ENABLED', true),
+    ],
+
+    'oidc' => [
+        'client_id' => env('OIDC_CLIENT_ID'),
+        'client_secret' => env('OIDC_CLIENT_SECRET'),
+        'redirect' => env('OIDC_REDIRECT_URI', env('APP_URL').'/auth/sso/callback'),
+        'authorize_url' => env('OIDC_AUTHORIZE_URL'),
+        'token_url' => env('OIDC_TOKEN_URL'),
+        'userinfo_url' => env('OIDC_USERINFO_URL'),
+        'allowed_domain' => env('OIDC_EMAIL_DOMAIN', 'sru.ac.th'),
+    ],
+
     'student_directory' => [
         'driver' => env('STUDENT_DIRECTORY_DRIVER', 'fake'),
         'base_url' => env('STUDENT_DIRECTORY_BASE_URL'),

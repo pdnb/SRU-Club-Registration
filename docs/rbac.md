@@ -126,7 +126,9 @@ Authorize Livewire/Inertia actions (and any same-domain form posts) with these p
 | Audit log viewer | `audit.view` |
 | Print club QR sheet | `clubs.print_qr` |
 
-Unauthenticated: CSRF cookie, SSO redirect start, login, and public club detail deep link only.
+Unauthenticated: CSRF cookie, SSO redirect start (`/auth/sso/redirect`), SSO callback, login, and public club detail deep link only.
+Authenticated with no roles (SSO JIT pending): `/auth/pending` only — staff routes redirect here.
+Authenticated with roles but no console permissions: 403 on staff routes.
 
 ## Auth Model (Sanctum SPA)
 

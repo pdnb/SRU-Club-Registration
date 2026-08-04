@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Auth;
 
+use App\Support\StaffPostLoginRedirect;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -17,6 +18,12 @@ class Login extends Component
 
     public function login(): void
     {
+        if (! config('services.auth.local_login_enabled')) {
+            $this->addError('student_code', 'ปิดการเข้าสู่ระบบด้วยรหัสผ่านแล้ว — ใช้ SSO มหาวิทยาลัย');
+
+            return;
+        }
+
         $credentials = $this->validate([
             'student_code' => ['required', 'string'],
             'password' => ['required', 'string'],
@@ -48,32 +55,18 @@ class Login extends Component
 
         $user->forceFill(['last_login_at' => now()])->save();
 
-        if ($user->hasPermission('metrics.view')) {
-            $this->redirectIntended(route('staff.dashboard'), navigate: true);
-
-            return;
-        }
-
-        if ($user->hasPermission('rounds.manage')
-            || $user->hasPermission('clubs.manage')
-            || $user->hasPermission('quotas.manage')
-        ) {
-            $this->redirectIntended(route('staff.rounds'), navigate: true);
-
-            return;
-        }
-
-        if ($user->canAccessOfficerTools()) {
-            $this->redirectIntended(route('staff.roster'), navigate: true);
-
-            return;
-        }
-
-        $this->redirectIntended(route('staff.dashboard'), navigate: true);
+        $this->redirectIntended(StaffPostLoginRedirect::destination($user), navigate: true);
     }
 
     public function render()
     {
-        return view('livewire.auth.login');
+        return view('livewire.auth.login', [
+            'localLoginEnabled' => (bool) config('services.auth.local_login_enabled'),
+            'ssoConfigured' => filled(config('services.oidc.client_id'))
+                && filled(config('services.oidc.client_secret'))
+                && filled(config('services.oidc.authorize_url'))
+                && filled(config('services.oidc.token_url'))
+                && filled(config('services.oidc.userinfo_url')),
+        ]);
     }
 }

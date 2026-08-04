@@ -72,7 +72,7 @@
             </div>
             <div class="border-t border-[var(--color-border)] px-3 py-4">
                 @auth
-                    <p class="truncate px-3 text-sm text-[var(--color-text-muted)]">{{ auth()->user()->email ?? auth()->user()->name }}</p>
+                    <p class="truncate px-3 text-sm text-[var(--color-text-muted)]">{{ auth()->user()->name ?? auth()->user()->email }}</p>
                     <form method="POST" action="{{ route('logout') }}" class="mt-1">
                         @csrf
                         <button type="submit" class="inline-flex min-h-11 w-full items-center rounded-[var(--radius-md)] px-3 text-sm font-medium text-[var(--color-text-muted)] hover:bg-[var(--color-border)]/60">

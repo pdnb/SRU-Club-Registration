@@ -27,7 +27,7 @@ Schema and domain contract for a high-concurrency university club registration s
 | Deliverable | Database schema + concurrency/RBAC/realtime docs (no public REST/OpenAPI) |
 | UI | Same-domain Livewire (server actions / form posts) |
 | Student auth | Guest: student code via StudentDirectory + name + phone (no password login) |
-| Staff auth | Session login (student_code / local password) for staff & officers |
+| Staff auth | OIDC SSO primary for staff / officers / admin; local password emergency/dev |
 | Target stack | Laravel 13, MySQL 8, Redis, Horizon, Reverb |
 | Seat rule | 1 active registration (`confirmed` or `waitlisted`) per student per round |
 | Club QR print | Per-club print sheet; `clubs.print_qr` |
@@ -40,6 +40,8 @@ Schema and domain contract for a high-concurrency university club registration s
 |------|---------|
 | [intent/guest-club-registration.md](intent/guest-club-registration.md) | Confirmed product intent (guest registration) |
 | [specs/guest-club-registration.md](specs/guest-club-registration.md) | Feature spec |
+| [intent/staff-sso-login.md](intent/staff-sso-login.md) | Confirmed product intent (staff SSO) |
+| [specs/staff-sso-login.md](specs/staff-sso-login.md) | Staff OIDC SSO feature spec |
 | [intent/wall-tv-dashboard.md](intent/wall-tv-dashboard.md) | Confirmed product intent (Wall TV dashboard) |
 | [specs/wall-tv-dashboard.md](specs/wall-tv-dashboard.md) | Wall TV public seat dashboard spec |
 | [domain-model.md](domain-model.md) | Entities, state machines, hard invariants |

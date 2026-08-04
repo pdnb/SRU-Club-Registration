@@ -19,7 +19,7 @@
                 @auth
                     @if (auth()->user()->canAccessStaffConsole())
                         <a href="{{ route('staff.dashboard') }}" class="inline-flex min-h-11 items-center px-2 font-medium text-[var(--color-secondary)]">
-                            เจ้าหน้าที่
+                            คอนโซล
                         </a>
                     @endif
                     <form method="POST" action="{{ route('logout') }}">

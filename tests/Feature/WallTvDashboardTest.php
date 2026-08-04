@@ -119,6 +119,7 @@ class WallTvDashboardTest extends TestCase
 
         Livewire::test(WallDashboard::class)
             ->assertSeeHtml('wire:poll.8s')
+            ->assertSeeHtml('wall-theme-btn')
             ->assertDontSee('ยืนยันการสมัคร')
             ->assertDontSee('ยกเลิกการสมัคร')
             ->assertDontSeeHtml('wire:click');

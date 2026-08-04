@@ -13,7 +13,7 @@ use Livewire\Component;
 #[Title('ติดตามการสมัครชมรม')]
 class WallDashboard extends Component
 {
-    public const PAGE_SIZE = 10;
+    public const PAGE_SIZE = 12;
 
     public const ROTATE_SECONDS = 10;
 

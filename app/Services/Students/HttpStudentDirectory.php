@@ -12,9 +12,10 @@ class HttpStudentDirectory implements StudentDirectory
     public function findByStudentCode(string $studentCode): ?StudentRecord
     {
         $baseUrl = rtrim((string) config('services.student_directory.base_url'), '/');
+        $token = (string) config('services.student_directory.token', '');
         $timeout = (float) config('services.student_directory.timeout', 3);
 
-        if ($baseUrl === '') {
+        if ($baseUrl === '' || $token === '') {
             throw new DomainException('STUDENT_DIRECTORY_UNAVAILABLE', 'บริการตรวจสอบรหัสนักศึกษายังไม่ได้ตั้งค่า', 503);
         }
 
@@ -22,7 +23,7 @@ class HttpStudentDirectory implements StudentDirectory
             $response = Http::timeout($timeout)
                 ->acceptJson()
                 ->withToken((string) config('services.student_directory.token', ''))
-                ->get($baseUrl.'/students/'.urlencode($studentCode));
+                ->get($baseUrl.'/get_user/'.urlencode($studentCode).'?api_token='.$token);
         } catch (ConnectionException $e) {
             throw new DomainException('STUDENT_DIRECTORY_UNAVAILABLE', 'ไม่สามารถติดต่อบริการตรวจสอบรหัสนักศึกษาได้', 503, previous: $e);
         }

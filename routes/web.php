@@ -1,7 +1,10 @@
 <?php
 
+use App\Http\Controllers\Auth\SsoController;
 use App\Http\Controllers\ClubPrintQrController;
+use App\Http\Middleware\EnsureStaffConsoleAccess;
 use App\Livewire\Auth\Login;
+use App\Livewire\Auth\PendingAccess;
 use App\Livewire\Clubs\ClubIndex;
 use App\Livewire\Clubs\ClubShow;
 use App\Livewire\Display\WallDashboard;
@@ -14,12 +17,25 @@ use App\Livewire\Staff\ClubRosterIndex as StaffClubRosterIndex;
 use App\Livewire\Staff\Dashboard as StaffDashboard;
 use App\Livewire\Staff\Rounds as StaffRounds;
 use App\Livewire\Staff\Students as StaffStudents;
+use App\Livewire\Staff\Users as StaffUsers;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/clubs');
 
 Route::get('/login', Login::class)->name('login')->middleware('guest');
+
+Route::get('/auth/sso/redirect', [SsoController::class, 'redirect'])
+    ->name('auth.sso.redirect')
+    ->middleware('guest');
+
+Route::get('/auth/sso/callback', [SsoController::class, 'callback'])
+    ->name('auth.sso.callback')
+    ->middleware('guest');
+
+Route::get('/auth/pending', PendingAccess::class)
+    ->name('auth.pending')
+    ->middleware('auth');
 
 Route::post('/logout', function () {
     Auth::logout();
@@ -45,7 +61,7 @@ Route::get('/my-registration', MyRegistration::class)
 
 Route::get('/wall', WallDashboard::class)->name('wall.show');
 
-Route::middleware('auth')->prefix('staff')->name('staff.')->group(function () {
+Route::middleware(['auth', EnsureStaffConsoleAccess::class])->prefix('staff')->name('staff.')->group(function () {
     Route::get('/', StaffDashboard::class)->name('dashboard');
     Route::get('/rounds', StaffRounds::class)->name('rounds');
     Route::get('/years', StaffAcademicYears::class)->name('years');
@@ -54,4 +70,5 @@ Route::middleware('auth')->prefix('staff')->name('staff.')->group(function () {
     Route::get('/clubs/{club:slug}/members', StaffClubMembers::class)->name('club-members');
     Route::get('/students', StaffStudents::class)->name('students');
     Route::get('/audit', StaffAuditLogs::class)->name('audit');
+    Route::get('/users', StaffUsers::class)->name('users');
 });

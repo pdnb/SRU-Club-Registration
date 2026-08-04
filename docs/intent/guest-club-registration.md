@@ -8,7 +8,7 @@ Students register for clubs without an account/password — identity via student
 
 ## User
 
-Students who cannot log in or forget passwords. Staff/officers still use password login.
+Students who cannot log in or forget passwords. Staff/officers use university SSO (local password emergency/dev only).
 
 ## Why now
 

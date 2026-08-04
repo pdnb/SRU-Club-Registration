@@ -35,6 +35,12 @@
         //     'permission' => 'students.view',
         // ],
         [
+            'label' => 'จัดการผู้ใช้',
+            'route' => 'staff.users',
+            'route_pattern' => 'staff.users',
+            'permission' => 'users.manage',
+        ],
+        [
             'label' => 'Audit Logs',
             'route' => 'staff.audit',
             'route_pattern' => 'staff.audit',
