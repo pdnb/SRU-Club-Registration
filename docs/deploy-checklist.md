@@ -1,0 +1,253 @@
+# Deploy Checklist — Club Registration
+
+Pre-production and release checklist for the Laravel Livewire club registration system (target ~15k concurrent at open).
+
+Related: [`concurrency.md`](concurrency.md), [`README.md`](README.md), root [`README.md`](../README.md).
+
+---
+
+## 0. Before you start
+
+- [ ] Release owner named; on-call for first hour after deploy
+- [ ] Rollback plan written (previous release tag / deploy artifact known)
+- [ ] Maintenance window communicated (if round open or public traffic expected)
+- [ ] Staging environment mirrors production stack (MySQL 8 + Redis + Horizon + Reverb)
+
+---
+
+## 1. Code quality
+
+- [ ] `php artisan test` passes
+- [ ] `npm run build` succeeds
+- [ ] `vendor/bin/pint --test` clean (or team equivalent)
+- [ ] PR reviewed and merged to release branch
+- [ ] No debug leftovers (`APP_DEBUG`, `dd()`, `dump()`, temporary routes)
+- [ ] Migrations reviewed: forward-only safe; no destructive drops without backup plan
+
+---
+
+## 2. Environment & secrets
+
+Production `.env` must **not** use local defaults.
+
+| Key | Production expectation |
+|-----|------------------------|
+| `APP_ENV` | `production` |
+| `APP_DEBUG` | `false` |
+| `APP_KEY` | set, unique, backed up |
+| `APP_URL` | public HTTPS URL |
+| `DB_CONNECTION` | `mysql` |
+| `CACHE_STORE` | `redis` |
+| `QUEUE_CONNECTION` | `redis` |
+| `SESSION_DRIVER` | `redis` |
+| `BROADCAST_CONNECTION` | `reverb` |
+| `LOG_LEVEL` | `info` or `warning` (not `debug`) |
+| `STUDENT_DIRECTORY_DRIVER` | `http` (never `fake` in prod) |
+| `STUDENT_DIRECTORY_BASE_URL` | real SIS API |
+| `STUDENT_DIRECTORY_TOKEN` | set |
+| `REVERB_*` / `VITE_REVERB_*` | production host, TLS scheme, strong secrets |
+
+- [ ] All keys above verified on the server
+- [ ] No secrets in git / CI logs
+- [ ] `.env` permissions restricted (e.g. `640`, owner deploy user)
+- [ ] Redis password set if Redis is network-reachable
+- [ ] DB user least-privilege (no DROP if not required)
+
+---
+
+## 3. Infrastructure
+
+### MySQL 8
+
+- [ ] InnoDB, utf8mb4
+- [ ] Connection limits sized for PHP-FPM + workers under open spike
+- [ ] Backup / point-in-time recovery tested
+- [ ] Disk headroom for registrations + audit logs
+
+### Redis
+
+- [ ] Dedicated instance (or clear key-prefix isolation)
+- [ ] Used for cache, queue, session, and registration locks
+- [ ] Persistence / eviction policy understood (do not evict lock/session keys unexpectedly)
+- [ ] Memory sized for queue depth + session + lock keys at peak
+
+### App server / PHP
+
+- [ ] PHP ≥ 8.3, extensions: `redis`, `pcntl`, `posix` (Horizon), `pdo_mysql`
+- [ ] `composer install --no-dev --optimize-autoloader`
+- [ ] `npm ci && npm run build` (assets in `public/build`)
+- [ ] Web server document root = `public/`
+- [ ] HTTPS + HSTS; cookies `Secure` / `SameSite` appropriate
+- [ ] Horizon UI (`/horizon`) restricted to admins only
+
+### Long-running processes (Supervisor / systemd)
+
+Must run continuously in production:
+
+| Process | Command | Purpose |
+|---------|---------|---------|
+| Web | php-fpm / Octane (if used) | HTTP |
+| Horizon | `php artisan horizon` | Queues (promote waitlist, intents, jobs) |
+| Reverb | `php artisan reverb:start` | WebSocket seat updates |
+| Scheduler | `* * * * * php artisan schedule:run` | `AdmitVirtualQueueTicketsJob` every minute |
+
+- [ ] All four process types supervised with auto-restart
+- [ ] Horizon / Reverb restart on deploy (`horizon:terminate`, then supervisor brings up new workers)
+- [ ] Log rotation configured for app + Horizon + Reverb
+
+---
+
+## 4. Deploy steps (order)
+
+```bash
+# 1. Maintenance (optional but recommended during migrate)
+php artisan down
+
+# 2. Code + deps
+git pull   # or rsync / artifact
+composer install --no-dev --optimize-autoloader
+npm ci && npm run build
+
+# 3. Config / routes / views
+php artisan migrate --force
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+php artisan event:cache   # if used
+
+# 4. Restart workers
+php artisan horizon:terminate
+# supervisor/systemd restarts horizon + reverb
+# reload php-fpm
+
+php artisan up
+```
+
+- [ ] Deploy executed in the order above
+- [ ] `php artisan about` shows expected env / drivers
+- [ ] `php artisan horizon:status` = running
+- [ ] Reverb listening on configured host/port (proxy / TLS if needed)
+- [ ] Scheduler tick observed (`AdmitVirtualQueueTicketsJob` within ~1 min when queue enabled)
+
+---
+
+## 5. Data & domain readiness
+
+- [ ] Academic year + registration round seeded / created
+- [ ] Clubs, quotas, capacities correct for the open
+- [ ] Round `opens_at` / `closes_at` and status verified
+- [ ] Virtual queue: `virtual_queue_enabled` + `virtual_queue_admit_rate` set intentionally
+- [ ] Staff / officer / admin accounts exist; passwords rotated from seed defaults
+- [ ] StudentDirectory `http` driver returns real students (smoke one known code)
+- [ ] RBAC: staff cannot hit student-only paths; officers scoped to their clubs
+
+---
+
+## 6. Smoke tests (immediately after deploy)
+
+### Public / guest
+
+- [ ] `GET /clubs` loads
+- [ ] Club detail `GET /clubs/{slug}` loads without login
+- [ ] Guest register with valid student code + name + phone
+- [ ] Duplicate register → `ALREADY_REGISTERED` (no double seat)
+- [ ] Waitlist when full (if applicable)
+- [ ] Cancel own registration (if window allows)
+- [ ] Wall TV `GET /wall` updates seats (Reverb)
+- [ ] QR print sheet loads for authorized role
+
+### Staff
+
+- [ ] Staff login (not guest flow)
+- [ ] Dashboard / rounds / years
+- [ ] Club members + waitlist + CSV/Excel export
+- [ ] Officer assign
+- [ ] Audit log entries for mutations
+- [ ] `/horizon` reachable only for authorized users
+
+### Concurrency invariants (staging or controlled prod)
+
+- [ ] No oversell: `registered_count <= capacity` after contended register
+- [ ] Idempotent double-submit does not create two seats
+- [ ] Cancel + waitlist promote under load
+- [ ] With virtual queue on: admit job runs; intents process after admit
+
+---
+
+## 7. Load-test gate (before public open)
+
+From [`concurrency.md`](concurrency.md) — do not skip for a real open day:
+
+- [ ] ~15k concurrent waiting-room / browse connections
+- [ ] Spike register at `opens_at` with capacity ≪ demand → **zero oversell**
+- [ ] Idempotent double-submit storm per user
+- [ ] Cancel + promote under contention
+- [ ] p95 register latency and error mix recorded (`CLUB_FULL` / `RATE_LIMITED` / `LOCK_BUSY` vs 5xx)
+- [ ] Redis / MySQL / Horizon metrics within budget at peak
+
+---
+
+## 8. Observability
+
+- [ ] App logs shipping (and searchable)
+- [ ] Horizon failed jobs alerting
+- [ ] MySQL slow query log or APM on register path
+- [ ] Redis memory / connected clients alert
+- [ ] Reverb connection count / disconnect spikes visible
+- [ ] Business counters: regs/min, waitlist depth, queue ticket backlog
+
+### First hour after deploy / open
+
+- [ ] Error rate vs baseline
+- [ ] No new 5xx classes on register / waitlist / cancel
+- [ ] Horizon queue depth not climbing unbounded
+- [ ] Seat counts on `/wall` and club pages match DB
+- [ ] One manual end-to-end guest registration
+
+---
+
+## 9. Rollback
+
+Trigger immediately if: oversell detected, error rate >2× baseline, data integrity issue, or security incident.
+
+| Layer | Action |
+|-------|--------|
+| App | Redeploy previous release; `php artisan up` if stuck in maintenance |
+| Workers | `horizon:terminate` + restart previous build; stop bad Reverb if needed |
+| Feature | Close round / disable virtual queue via staff UI if safer than code rollback |
+| DB | Prefer forward fix; only roll back migration if explicitly reversible and tested |
+| Cache | `php artisan cache:clear` if stale config/keys after rollback |
+
+- [ ] Rollback steps dry-run documented for this release
+- [ ] DB backup taken before migrate when schema changes
+
+---
+
+## 10. Post-open / post-release
+
+- [ ] Round closed intentionally; no accidental re-open
+- [ ] Export rosters for clubs that need them
+- [ ] Failed Horizon jobs triaged
+- [ ] Incident notes (if any) written
+- [ ] Remove temporary staff accounts / rotate credentials used for open day
+
+---
+
+## Quick reference — production drivers
+
+```env
+APP_ENV=production
+APP_DEBUG=false
+DB_CONNECTION=mysql
+CACHE_STORE=redis
+QUEUE_CONNECTION=redis
+SESSION_DRIVER=redis
+BROADCAST_CONNECTION=reverb
+STUDENT_DIRECTORY_DRIVER=http
+```
+
+```bash
+php artisan horizon
+php artisan reverb:start
+# cron: * * * * * cd /path/to/app && php artisan schedule:run
+```

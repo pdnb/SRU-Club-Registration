@@ -1,0 +1,57 @@
+<?php
+
+use App\Http\Controllers\ClubPrintQrController;
+use App\Livewire\Auth\Login;
+use App\Livewire\Clubs\ClubIndex;
+use App\Livewire\Clubs\ClubShow;
+use App\Livewire\Display\WallDashboard;
+use App\Livewire\Registrations\MyRegistration;
+use App\Livewire\Rounds\WaitingRoom;
+use App\Livewire\Staff\AcademicYears as StaffAcademicYears;
+use App\Livewire\Staff\AuditLogs as StaffAuditLogs;
+use App\Livewire\Staff\ClubMembers as StaffClubMembers;
+use App\Livewire\Staff\ClubRosterIndex as StaffClubRosterIndex;
+use App\Livewire\Staff\Dashboard as StaffDashboard;
+use App\Livewire\Staff\Rounds as StaffRounds;
+use App\Livewire\Staff\Students as StaffStudents;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
+
+Route::redirect('/', '/clubs');
+
+Route::get('/login', Login::class)->name('login')->middleware('guest');
+
+Route::post('/logout', function () {
+    Auth::logout();
+    request()->session()->invalidate();
+    request()->session()->regenerateToken();
+
+    return redirect()->route('clubs.index');
+})->name('logout')->middleware('auth');
+
+Route::get('/clubs', ClubIndex::class)->name('clubs.index');
+Route::get('/clubs/{club:slug}', ClubShow::class)->name('clubs.show');
+
+Route::get('/clubs/{club:slug}/print-qr', ClubPrintQrController::class)
+    ->name('clubs.print-qr')
+    ->middleware('auth');
+
+Route::get('/waiting-room', WaitingRoom::class)
+    ->name('waiting-room')
+    ->middleware('auth');
+
+Route::get('/my-registration', MyRegistration::class)
+    ->name('my-registration');
+
+Route::get('/wall', WallDashboard::class)->name('wall.show');
+
+Route::middleware('auth')->prefix('staff')->name('staff.')->group(function () {
+    Route::get('/', StaffDashboard::class)->name('dashboard');
+    Route::get('/rounds', StaffRounds::class)->name('rounds');
+    Route::get('/years', StaffAcademicYears::class)->name('years');
+    Route::redirect('/metrics', '/staff')->name('metrics');
+    Route::get('/roster', StaffClubRosterIndex::class)->name('roster');
+    Route::get('/clubs/{club:slug}/members', StaffClubMembers::class)->name('club-members');
+    Route::get('/students', StaffStudents::class)->name('students');
+    Route::get('/audit', StaffAuditLogs::class)->name('audit');
+});
