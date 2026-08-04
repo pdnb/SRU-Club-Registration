@@ -7,7 +7,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-#[Layout('components.layouts.app', ['padBottom' => false])]
+#[Layout('components.layouts.auth')]
 #[Title('เข้าสู่ระบบเจ้าหน้าที่')]
 class Login extends Component
 {
