@@ -23,7 +23,7 @@ class HttpStudentDirectory implements StudentDirectory
             $response = Http::timeout($timeout)
                 ->acceptJson()
                 ->withToken((string) config('services.student_directory.token', ''))
-                ->get($baseUrl.'/get_user/'.urlencode($studentCode).'?api_token='.$token);
+                ->get($baseUrl.'/get_user/'.urlencode($studentCode).'?api_token='.urlencode($token));
         } catch (ConnectionException $e) {
             throw new DomainException('STUDENT_DIRECTORY_UNAVAILABLE', 'ไม่สามารถติดต่อบริการตรวจสอบรหัสนักศึกษาได้', 503, previous: $e);
         }
@@ -38,17 +38,73 @@ class HttpStudentDirectory implements StudentDirectory
 
         $data = $response->json();
 
-        if (! is_array($data) || empty($data['student_code'])) {
+        if (! is_array($data) || empty($data['code'])) {
             throw new DomainException('STUDENT_DIRECTORY_UNAVAILABLE', 'บริการตรวจสอบรหัสนักศึกษาตอบกลับผิดรูปแบบ', 503);
         }
 
         return new StudentRecord(
-            studentCode: (string) $data['student_code'],
-            eligible: (bool) ($data['eligible'] ?? false),
-            displayName: isset($data['name']) ? (string) $data['name'] : null,
-            facultyCode: isset($data['faculty_code']) ? (string) $data['faculty_code'] : null,
-            majorCode: isset($data['major_code']) ? (string) $data['major_code'] : null,
+            studentCode: (string) $data['code'],
+            eligible: ((string) ($data['status'] ?? '')) === 'active',
+            displayName: $this->resolveDisplayName($data),
+            facultyCode: $this->nullableString($data['faculty_id'] ?? null),
+            majorCode: $this->nullableString($data['department_id'] ?? null),
             studyYear: isset($data['study_year']) ? (int) $data['study_year'] : null,
         );
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private function resolveDisplayName(array $data): ?string
+    {
+        $thai = $this->joinNameParts(
+            $data['prefix_th'] ?? null,
+            $data['first_name_th'] ?? null,
+            $data['last_name_th'] ?? null,
+        );
+
+        if ($thai !== null) {
+            return $thai;
+        }
+
+        return $this->joinNameParts(
+            $data['prefix_en'] ?? null,
+            $data['first_name_en'] ?? null,
+            $data['last_name_en'] ?? null,
+        );
+    }
+
+    private function joinNameParts(mixed ...$parts): ?string
+    {
+        $cleaned = [];
+
+        foreach ($parts as $part) {
+            $value = $this->nullableString($part);
+
+            if ($value !== null) {
+                $cleaned[] = $value;
+            }
+        }
+
+        if ($cleaned === []) {
+            return null;
+        }
+
+        return implode(' ', $cleaned);
+    }
+
+    private function nullableString(mixed $value): ?string
+    {
+        if (! is_string($value) && ! is_numeric($value)) {
+            return null;
+        }
+
+        $value = trim((string) $value);
+
+        if ($value === '' || $value === '-') {
+            return null;
+        }
+
+        return $value;
     }
 }

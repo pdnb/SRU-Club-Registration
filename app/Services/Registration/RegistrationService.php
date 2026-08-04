@@ -365,7 +365,7 @@ class RegistrationService
     private function assertRateLimit(User $user): void
     {
         if (RateLimiter::tooManyAttempts($this->rateLimitKey($user), 1)) {
-            throw new DomainException('RATE_LIMITED', 'มีการสมัครบ่อยเกินไป โปรดลองใหม่ในอีกสักครู่', 429);
+            throw new DomainException('RATE_LIMITED', 'มีการทำรายการบ่อยเกินไป โปรดลองใหม่ในอีกสักครู่', 429);
         }
     }
 
