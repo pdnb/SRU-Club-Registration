@@ -10,16 +10,19 @@ erDiagram
   RegistrationRound ||--o{ Club : offers
   RegistrationRound ||--o{ Registration : scopes
   RegistrationRound ||--o{ VirtualQueueTicket : admits
+  RegistrationRound ||--o{ RegistrationIntent : defers
 
   Club ||--|| ClubQuota : capacity
   Club ||--o{ ClubMedia : media
   Club ||--o{ ClubSchedule : schedule
   Club ||--o{ Registration : receives
   Club ||--o{ WaitlistEntry : queues
+  Club ||--o{ RegistrationIntent : targets
 
   User ||--o| StudentProfile : is
   User ||--o{ Registration : places
   User ||--o{ WaitlistEntry : queues
+  User ||--o{ RegistrationIntent : requests
   User ||--o{ IdempotencyKey : owns
   User ||--o{ VirtualQueueTicket : holds
   User ||--o{ AuditLog : acts
@@ -51,6 +54,9 @@ erDiagram
 | `waitlist_entries` | `UNIQUE (club_id, user_id, active_slot)` | One active waitlist row |
 | `idempotency_keys` | `UNIQUE (user_id, `key`)` | Replay |
 | `virtual_queue_tickets` | `(user_id, round_id, status)` | Admission check |
+| `registration_intents` | `(user_id, registration_round_id, status)` | Background fulfill after admit |
+| `registration_intents` | `(registration_round_id, status)` | Admit worker scan |
+| `users` | `(phone)` | Guest status lookup |
 | `clubs` | `(registration_round_id, name)` | Browse / sort |
 
 ### Admin / reporting
@@ -77,6 +83,7 @@ MySQL lacks partial unique indexes. Use a generated column `active_slot`:
 - `Registration` always belongs to the same `registration_round_id` as its `Club`.
 - `WaitlistEntry.registration_id` points at the waitlisted (or later confirmed) registration row.
 - `ClubUser` assigns club officers to clubs for scoped RBAC.
+- `RegistrationIntent` holds deferred guest register/waitlist until virtual-queue admit.
 
 ## Storage Notes
 

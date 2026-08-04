@@ -130,6 +130,16 @@ STUDENT_DIRECTORY_DRIVER=http
 STUDENT_DIRECTORY_BASE_URL=https://sis.example.ac.th/api
 STUDENT_DIRECTORY_TOKEN=...
 
+AUTH_LOCAL_LOGIN_ENABLED=false
+
+OIDC_CLIENT_ID=...
+OIDC_CLIENT_SECRET=...
+OIDC_REDIRECT_URI="${APP_URL}/auth/sso/callback"
+OIDC_AUTHORIZE_URL=https://uapp.sru.ac.th/oauth/authorize
+OIDC_TOKEN_URL=https://uapp.sru.ac.th/oauth/token
+OIDC_USERINFO_URL=https://uapp.sru.ac.th/api/v2/me
+OIDC_EMAIL_DOMAIN=sru.ac.th
+
 REVERB_APP_ID=club-reg
 REVERB_APP_KEY=   # สร้าง secret ที่แข็งแรง
 REVERB_APP_SECRET=
@@ -295,7 +305,9 @@ php artisan horizon:status
 - [ ] ปีการศึกษา + รอบสมัครสร้างแล้ว; `opens_at` / `closes_at` ถูกต้อง
 - [ ] ชมรม / โควตา / ความจุถูกต้อง
 - [ ] Virtual queue: `virtual_queue_enabled` + `virtual_queue_admit_rate` ตั้งใจแล้ว
-- [ ] บัญชี staff / officer / admin มีแล้ว; เปลี่ยนรหัสผ่านจาก seed defaults
+- [ ] บัญชี admin พร้อม SSO (หรือ emergency local ชั่วคราว); ทดสอบ `/staff/users`
+- [ ] `AUTH_LOCAL_LOGIN_ENABLED=false` ใน production
+- [ ] `OIDC_*` ตั้งครบและ callback ตรงกับ IdP
 - [ ] `STUDENT_DIRECTORY_DRIVER=http` ดึงรหัสนักศึกษาจริงได้
 
 ### Smoke (ทันทีหลังขึ้น)
@@ -303,8 +315,8 @@ php artisan horizon:status
 - [ ] `GET /clubs` และ `GET /clubs/{slug}` โหลดได้โดยไม่ login
 - [ ] Guest สมัครด้วยรหัส + ชื่อ + เบอร์
 - [ ] สมัครซ้ำ → `ALREADY_REGISTERED`
-- [ ] `/wall` อัปเดตที่นั่ง (Reverb)
-- [ ] Staff login; `/horizon` เฉพาะผู้มีสิทธิ์
+- [ ] `/wall` แสดงที่นั่ง (poll)
+- [ ] Staff SSO login; pending ถ้ายังไม่มี role; `/horizon` เฉพาะผู้มีสิทธิ์
 
 ---
 
@@ -325,12 +337,13 @@ php artisan horizon:status
 ## ข้อควรระวังบน Hestia
 
 1. อย่าใช้ `STUDENT_DIRECTORY_DRIVER=fake` ใน production
-2. อย่าเปิด `APP_DEBUG=true`
+2. อย่าเปิด `APP_DEBUG=true` หรือ `AUTH_LOCAL_LOGIN_ENABLED=true` ใน production (ยกเว้น emergency สั้น ๆ)
 3. Document root ผิด = 404 / ไม่เจอ assets / เห็น listing
-4. ไม่มี Horizon + Reverb + Cron = queue / realtime / virtual queue ใช้ไม่ได้
+4. ไม่มี Horizon + Reverb + Cron = queue / staff Echo / virtual queue ใช้ไม่ได้ (Wall TV ใช้ poll ไม่พึ่ง Reverb)
 5. `storage/` และ `bootstrap/cache` ต้องเขียนได้โดย PHP-FPM user
 6. ถ้า build บนเครื่องอื่น ต้องมี `public/build` ขึ้นเซิร์ฟเวอร์ด้วย หรือ build บนเซิร์ฟเวอร์
-7. Secrets ไม่อยู่ใน git / CI logs; `.env` สิทธิ์จำกัด
+7. Secrets ไม่อยู่ใน git / CI logs; `.env` สิทธิ์จำกัด; ตั้ง `OIDC_*` ให้ callback ตรง IdP
+8. Admin คนแรก: SSO เข้า pending → ใช้ emergency local หรือ seed ชั่วคราวเพื่อ assign role แล้วปิด local login
 
 ---
 
@@ -361,6 +374,8 @@ QUEUE_CONNECTION=redis
 SESSION_DRIVER=redis
 BROADCAST_CONNECTION=reverb
 STUDENT_DIRECTORY_DRIVER=http
+AUTH_LOCAL_LOGIN_ENABLED=false
+# + OIDC_*
 ```
 
 ```bash

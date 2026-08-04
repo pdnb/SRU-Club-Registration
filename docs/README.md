@@ -2,7 +2,7 @@
 
 Schema and domain contract for a high-concurrency university club registration system (target ~15,000 concurrent users at open).
 
-**This folder is the domain contract.** The Laravel Livewire application at the repo root implements these invariants.
+**This folder is the domain contract.** The Laravel Livewire application at the repo root implements these invariants. App setup: root [`README.md`](../README.md).
 
 ## Implementation status
 
@@ -16,7 +16,8 @@ Schema and domain contract for a high-concurrency university club registration s
 | Officer roster, members, waitlist, Excel export, officer assign | Done |
 | Metrics + audit log + students eligibility view | Done |
 | Reverb seat/user events + Echo client | Done |
-| Public Wall TV seat dashboard (`/wall`) | Done |
+| Public Wall TV seat dashboard (`/wall`, Livewire poll) | Done |
+| Staff OIDC SSO + pending page + `/staff/users` | Done |
 | Horizon package (use with Redis in production) | Done |
 | Load-test / production Redis ops | See [deploy-checklist.md](deploy-checklist.md) |
 
@@ -33,6 +34,7 @@ Schema and domain contract for a high-concurrency university club registration s
 | Club QR print | Per-club print sheet; `clubs.print_qr` |
 | Public club detail | Viewable without login; guest mutations via identity form |
 | Virtual queue UX | Background only — no student waiting-room page; intents auto-register after admit |
+| Wall TV | Public `/wall`; glanceable seats; refresh via Livewire poll (not private Echo) |
 
 ## Artifact map
 
@@ -51,6 +53,7 @@ Schema and domain contract for a high-concurrency university club registration s
 | [rbac.md](rbac.md) | Roles, permissions, UI action enforcement map |
 | [websocket-events.md](websocket-events.md) | Channels and event payloads |
 | [deploy-checklist.md](deploy-checklist.md) | Pre-production deploy, smoke, load-test, rollback |
+| [deploy-hestia.md](deploy-hestia.md) | HestiaCP-specific deploy guide |
 | [../design-system/club-registration/MASTER.md](../design-system/club-registration/MASTER.md) | Mobile-first UI design system |
 
 ## How to read
@@ -58,8 +61,9 @@ Schema and domain contract for a high-concurrency university club registration s
 1. Start with **domain-model** for business rules.
 2. Use **schema.sql** + **erd** for persistence.
 3. Use **concurrency** before changing any write path.
-4. Authorize Livewire actions with **rbac**.
-5. Wire live seat counts with **websocket-events**.
+4. Authorize Livewire actions with **rbac** (staff); guest mutations use StudentDirectory + identity form, not student login.
+5. Wire live seat counts with **websocket-events** (authenticated Echo); Wall TV uses polling — see wall spec.
+6. Feature intent → spec before changing guest registration, staff SSO, or Wall TV.
 
 ## Domain error codes (common)
 
@@ -69,6 +73,7 @@ Schema and domain contract for a high-concurrency university club registration s
 | `ALREADY_REGISTERED` | 409 | Active seat right already exists this round |
 | `ROUND_NOT_OPEN` | 403 | Outside registration window / wrong status |
 | `NOT_ELIGIBLE` | 403 | Student profile not eligible |
+| `STUDENT_NOT_FOUND` | 404 | StudentDirectory miss |
 | `IDEMPOTENCY_KEY_REUSE` | 409 | Same key, different body hash |
 | `QUEUE_REQUIRED` / `QUEUE_TICKET_INVALID` | 403 | Virtual queue gate |
 | `CANCEL_NOT_ALLOWED` | 403 | Policy or window blocks cancel |
@@ -78,14 +83,17 @@ Schema and domain contract for a high-concurrency university club registration s
 
 Follow **[deploy-checklist.md](deploy-checklist.md)** end-to-end. Highlights:
 
-1. Point `.env` at MySQL + Redis; run Horizon + Reverb + scheduler.
-2. Load-test waiting room (~15k) and register spike with capacity << demand.
-3. Verify no oversell, idempotent double-submit, cancel+promote under contention.
+1. Point `.env` at MySQL + Redis; configure `OIDC_*`, `STUDENT_DIRECTORY_*`, `AUTH_LOCAL_LOGIN_ENABLED=false`.
+2. Run Horizon + Reverb + scheduler.
+3. Load-test browse / register spike (~15k concurrent) with capacity ≪ demand.
+4. Verify no oversell, idempotent double-submit, cancel+promote under contention; SSO + role assign smoke.
 
-## Sanctum CSRF note
+## CSRF note
+
+Livewire same-origin form posts use the session CSRF token. For any non-Livewire SPA-style fetches, obtain the cookie first:
 
 ```
 GET /sanctum/csrf-cookie
 ```
 
-Then session cookie + `X-XSRF-TOKEN` on mutating Livewire requests.
+Then send session cookie + `X-XSRF-TOKEN` on mutating requests.

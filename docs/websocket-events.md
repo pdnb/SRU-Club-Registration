@@ -19,10 +19,12 @@ Presence channels may be used for approximate concurrent-user metrics on admin d
 
 | Channel | Type | Who may subscribe | Purpose |
 |---------|------|-------------------|---------|
-| `private-club.{clubId}.seats` | private | Any authenticated user with `clubs.view` | Live remaining seats |
-| `private-user.{userId}` | private | Only that user | Personal registration/waitlist events |
+| `private-club.{clubId}.seats` | private | Authenticated session with `clubs.view` | Live remaining seats (staff / logged-in Echo clients) |
+| `private-user.{userId}` | private | Only that user | Personal registration/waitlist events (logged-in) |
 | `private-admin.metrics` | private | `metrics.view` | Staff live counters |
-| `presence-round.{roundId}` | presence | Authenticated students in waiting room / open round | Concurrent presence sample |
+| `presence-round.{roundId}` | presence | Optional; authenticated presence sample | Approximate concurrency (ops) |
+
+**Wall TV (`/wall`) and guest club pages do not subscribe to private channels.** Wall refreshes via Livewire polling; guest pages reload seat counts from the server on action / poll.
 
 Channel name prefix `private-` / `presence-` follows Echo conventions; server defines `club.{id}.seats` etc.
 
@@ -127,7 +129,7 @@ UI should toast and refresh dashboard; email/LINE also sent via outbox.
 }
 ```
 
-Waiting room clients may listen to auto-redirect when `status` becomes `open`.
+Staff dashboards may listen when `status` becomes `open`. Guests rely on page reload / poll; there is no student waiting-room client.
 
 ### `QueueTicketUpdated`
 
@@ -164,21 +166,22 @@ Waiting room clients may listen to auto-redirect when `status` becomes `open`.
 
 | Channel pattern | Gate |
 |-----------------|------|
-| `club.{id}.seats` | `auth:sanctum` + `clubs.view` |
-| `user.{id}` | `auth:sanctum` && `user.id === id` |
+| `club.{id}.seats` | Authenticated session + `clubs.view` |
+| `user.{id}` | Authenticated session && `user.id === id` |
 | `admin.metrics` | `metrics.view` |
-| `round.{id}` (presence) | `auth:sanctum` + round is `waiting_room` or `open` |
+| `round.{id}` (presence) | Authenticated + round is `waiting_room` or `open` |
 
 ## Client Guidance
 
-1. Subscribe to `club.{id}.seats` on club detail pages.
-2. Subscribe to `user.{id}` on student dashboard.
-3. On `SeatsUpdated`, update remaining label; do not enable Register solely from WS — gate on server action / form errors.
-4. Waiting room: poll waiting-room page/action as backup; use `RoundStatusChanged` for snappy redirect.
-5. During virtual queue, listen for `QueueTicketUpdated` instead of aggressive polling (poll every 5–10s as fallback).
+1. Staff / Echo clients: subscribe to `club.{id}.seats` where seat labels need live push.
+2. Guest club detail: trust server after Livewire action; optional short poll — do not require private Echo.
+3. Wall TV: Livewire poll / page rotation only — no Echo.
+4. On `SeatsUpdated`, update remaining label; do not enable Register solely from WS — gate on server action / form errors.
+5. During virtual queue (guest): show in-queue state from intent; poll `/my-registration` or club page until fulfilled (no `QueueTicketUpdated` without a session).
 
 ## Non-goals
 
 - Guaranteed delivery: clients must tolerate missed events.
 - Exact global concurrent count: presence is approximate.
-- Replacing mutations: all writes remain server-side Livewire/Inertia actions with idempotency.
+- Replacing mutations: all writes remain server-side Livewire actions with idempotency.
+- Public unauthenticated private-channel subscriptions.

@@ -14,6 +14,7 @@ CREATE TABLE users (
   name VARCHAR(255) NOT NULL,
   email VARCHAR(255) NULL,
   student_code VARCHAR(32) NULL,
+  phone VARCHAR(32) NULL,
   password VARCHAR(255) NULL,
   auth_provider ENUM('sso', 'student_code', 'local') NOT NULL DEFAULT 'student_code',
   external_subject VARCHAR(255) NULL,
@@ -25,7 +26,8 @@ CREATE TABLE users (
   UNIQUE KEY users_email_unique (email),
   UNIQUE KEY users_student_code_unique (student_code),
   UNIQUE KEY users_external_subject_unique (external_subject),
-  KEY users_auth_provider_index (auth_provider)
+  KEY users_auth_provider_index (auth_provider),
+  KEY users_phone_index (phone)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE student_profiles (
@@ -210,6 +212,27 @@ CREATE TABLE waitlist_entries (
     FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE RESTRICT,
   CONSTRAINT waitlist_entries_registration_id_foreign
     FOREIGN KEY (registration_id) REFERENCES registrations (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE registration_intents (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  user_id BIGINT UNSIGNED NOT NULL,
+  club_id BIGINT UNSIGNED NOT NULL,
+  registration_round_id BIGINT UNSIGNED NOT NULL,
+  status VARCHAR(32) NOT NULL,
+  desired_action VARCHAR(16) NOT NULL,
+  idempotency_key CHAR(36) NOT NULL,
+  failure_reason TEXT NULL,
+  created_at TIMESTAMP NULL,
+  updated_at TIMESTAMP NULL,
+  KEY registration_intents_user_round_status_index (user_id, registration_round_id, status),
+  KEY registration_intents_round_status_index (registration_round_id, status),
+  CONSTRAINT registration_intents_user_id_foreign
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+  CONSTRAINT registration_intents_club_id_foreign
+    FOREIGN KEY (club_id) REFERENCES clubs (id) ON DELETE CASCADE,
+  CONSTRAINT registration_intents_registration_round_id_foreign
+    FOREIGN KEY (registration_round_id) REFERENCES registration_rounds (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------------

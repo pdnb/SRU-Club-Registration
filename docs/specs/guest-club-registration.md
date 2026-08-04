@@ -70,4 +70,4 @@ if ($record === null) {
 
 ## Open Questions
 
-None — locked in plan (StudentDirectory 1A, background queue 2A).
+None — locked in plan (StudentDirectory 1A, background queue 2A). **Status: implemented.**

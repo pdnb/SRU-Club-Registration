@@ -118,3 +118,5 @@ None for v1 — assumptions below are locked unless product revisits them.
 6. URL = public `/wall`  
 7. Hide `is_open = false`; no draft/cancelled round clubs  
 8. No PII, no signup, no staff tools, no activity feed  
+
+**Status: implemented.**

@@ -11,11 +11,11 @@ High-concurrency student club registration for one university, targeting **15,00
 
 | Actor | Description |
 |-------|-------------|
-| Student | Guest identity via student code (StudentDirectory) + name + phone; no password login. May browse and register without a session. |
-| Club Officer | Staff of a club; password login; limited admin on assigned clubs (including QR print) |
-| Staff | Student affairs operators; manage rounds, clubs, reports; may print QR for any club |
-| Admin | Full RBAC and system configuration |
-| Anonymous visitor | Same guest path as student for public browse + register form |
+| Student | Guest identity via student code (StudentDirectory) + name + phone; no password login. May browse and register without a staff session. |
+| Club Officer | Club staff; university SSO (local password emergency/dev); limited admin on assigned clubs (including QR print) |
+| Staff | Student affairs operators; SSO; manage rounds, clubs, reports; may print QR for any club |
+| Admin | Full RBAC and system configuration; SSO; assigns roles at `/staff/users` |
+| Anonymous visitor | Same guest path as student for public browse + register / status lookup |
 
 ## Core Entities
 
@@ -27,12 +27,12 @@ Identity for students (guest upsert) and authenticated staff/officers.
 |-------|-------|
 | `id` | ULID / bigint PK |
 | `email` | Unique when present |
-| `student_code` | Unique; directory key for students; login key for staff/officers |
-| `phone` | Normalized digits; required for guest status lookup |
+| `student_code` | Unique; directory key for students; local-login key for staff/officers when enabled |
+| `phone` | Normalized digits; required for guest status lookup / cancel |
 | `auth_provider` | `sso` \| `student_code` \| `local` |
 | `external_subject` | IdP subject when `auth_provider = sso` |
-| `name` | Display name (from guest form for students) |
-| `password` | Nullable; staff/officer local accounts only — guest students have none |
+| `name` | Display name (from guest form for students; from IdP for SSO) |
+| `password` | Nullable; staff/officer emergency local accounts only — guest students have none |
 
 A user may have zero or one `StudentProfile`. Staff/admin users typically have none.
 
@@ -68,7 +68,7 @@ A registration window under an academic year.
 | `opens_at`, `closes_at` | Inclusive window |
 | `status` | See state machine below |
 | `allow_cancel` | Global cancel policy for the round |
-| `waiting_room_opens_at` | When countdown UI becomes available |
+| `waiting_room_opens_at` | When round may enter `waiting_room` status (backend); no student waiting-room page |
 
 ### Club
 
@@ -91,11 +91,11 @@ Booth / poster flow: staff or club officer prints one sheet per club; students s
 
 | Concern | Rule |
 |---------|------|
-| QR payload | Absolute **SPA deep-link URL** for the club (same origin as the Livewire/Inertia UI), e.g. `https://clubs.example.ac.th/clubs/{clubId}` |
+| QR payload | Absolute club detail URL (same origin Livewire), e.g. `https://clubs.example.ac.th/clubs/{slug}` |
 | Print sheet (v1) | One club per page: large QR, club `name`, optional logo (first `club_media` image by `sort_order`, else omit) |
 | Who prints | `staff` / `admin` (any club); `club_officer` only for clubs in `club_user` — permission `clubs.print_qr` |
 | Delivery | Server-rendered print view / browser print (`@media print`) |
-| Public deep link | Club detail page reachable without login when scanning QR; register still requires auth + eligibility + round/club open rules |
+| Public deep link | Club detail reachable without staff login; guest register / waitlist via identity form (code + name + phone) subject to eligibility + round/club open rules |
 | Public visibility | Soft-deleted clubs hidden. Rounds in `draft` or `cancelled` not shown to anonymous visitors |
 
 **Out of scope (v1):** attendance / check-in QR, custom QR payloads, print-all-clubs-in-round, server PDF/PNG batch export.
@@ -136,6 +136,20 @@ Ordered queue for a full club.
 | `status` | `active` \| `promoted` \| `withdrawn` \| `expired` |
 | `promoted_at`, `notified_at` | Promotion lifecycle |
 
+### RegistrationIntent
+
+Deferred registration when virtual queue is enabled (background admit → auto-register).
+
+| Field | Notes |
+|-------|-------|
+| `user_id`, `club_id`, `registration_round_id` | FKs |
+| `status` | `pending` \| `processing` \| `fulfilled` \| `cancelled` \| `failed` |
+| `desired_action` | `register` \| `waitlist` |
+| `idempotency_key` | UUID carried into `RegistrationService` after admit |
+| `failure_reason` | Set when `failed` |
+
+Created with a `VirtualQueueTicket` on guest submit; `ProcessRegistrationIntentsJob` fulfills after admit. No student waiting-room UI.
+
 ### Supporting Entities
 
 | Entity | Purpose |
@@ -162,8 +176,8 @@ draft → scheduled → waiting_room → open → closed
 | State | Behavior |
 |-------|----------|
 | `draft` | Editable; not visible to students |
-| `scheduled` | Visible; registration blocked; waiting room may show future countdown |
-| `waiting_room` | Countdown; Virtual Queue may admit; registration still blocked until `opens_at` |
+| `scheduled` | Visible; registration blocked |
+| `waiting_room` | Pre-open backend state; Virtual Queue may admit tickets; registration still blocked until `opens_at`. No student waiting-room page |
 | `open` | Registration allowed (subject to club `is_open`) |
 | `closed` | No new registrations; cancel may be disabled |
 | `cancelled` | Round voided |
@@ -227,16 +241,16 @@ failed → dead
 6. **Idempotency:** Register / waitlist / cancel with the same `Idempotency-Key` + user returns the original outcome.
 7. **Cancel policy:** Cancel allowed only if round `allow_cancel` and club `allow_cancel` and round still `open` (unless admin override).
 8. **Waitlist opt-in:** Joining waitlist requires `clubs.allow_waitlist = true` and club at capacity (or race that lost the seat).
-9. **Public detail ≠ public register:** Anonymous visitors may open a club detail deep link when the club/round is publicly visible; registration/waitlist mutations remain authenticated and authorized.
-10. **QR is a deep link only:** Printed QR encodes the club SPA URL; it does not encode check-in tokens or registration credentials.
+9. **Guest register is public form, not staff auth:** Anonymous visitors may open club detail and submit register/waitlist/cancel with student code + name + phone (directory + eligibility + round/club rules). Staff console remains SSO/RBAC-gated.
+10. **QR is a deep link only:** Printed QR encodes the club detail URL; it does not encode check-in tokens or registration credentials.
 
 ## Derived / Cached Views (not tables)
 
 | Key | Source | TTL guidance |
 |-----|--------|--------------|
 | Club list cards | clubs + quotas + round | short TTL or invalidate on mutate |
-| `remaining` seats | `capacity - registered_count` | Redis; push via WebSocket |
-| Student session profile | users + student_profiles | session / Redis |
+| `remaining` seats | `capacity - registered_count` | Redis; push via WebSocket to Echo clients; Wall/guest poll |
+| Guest identity snapshot | session `guest_identity` (code + phone) | request/session only |
 
 ## Cross-references
 

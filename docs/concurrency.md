@@ -1,6 +1,6 @@
 # Concurrency Design — Club Registration
 
-Algorithms and contracts for safe registration under high load (~15,000 concurrent users). Implementation target: Laravel 12 + Redis + MySQL 8 InnoDB.
+Algorithms and contracts for safe registration under high load (~15,000 concurrent users). Implementation target: Laravel 13 + Redis + MySQL 8 InnoDB.
 
 Related: [`domain-model.md`](domain-model.md), [`schema.sql`](schema.sql).
 
@@ -9,7 +9,7 @@ Related: [`domain-model.md`](domain-model.md), [`schema.sql`](schema.sql).
 1. Never oversell seats (`registered_count <= capacity`).
 2. Never grant two active seat-rights to one student in one round.
 3. Survive double-clicks and retries (idempotency).
-4. Shed load before the registration write path (waiting room + virtual queue).
+4. Shed load before the registration write path (background virtual queue + rate limits).
 5. Keep the request path short; push notifications and exports to queues.
 
 ## Layers
@@ -205,13 +205,12 @@ BROADCAST SeatsUpdated + user.{id} WaitlistPromoted
 
 If promotee became ineligible or holds another seat → mark entry `expired`/`withdrawn` and try next.
 
-## Waiting Room
+## Pre-open window
 
-Before `opens_at`:
+Before `opens_at` (round `scheduled` / `waiting_room`):
 
-- Waiting-room action/page returns `server_now`, `opens_at`, `seconds_remaining`, `status`.
-- UI shows countdown; on zero, client redirects to club list / register flow.
 - Registration mutations return `403` `ROUND_NOT_OPEN` until round is `open`.
+- There is **no** student waiting-room page. Public surfaces (`/clubs`, `/wall`) may show round timing; guests cannot register yet.
 
 ## Virtual Queue
 
@@ -245,8 +244,9 @@ After any successful change to `registered_count`:
 
 ## Load-Test Checklist (pre-production)
 
-1. 15k concurrent waiting-room connections.
-2. Spike register at `opens_at` with capacity << demand (verify no oversell).
-3. Idempotent double-submit storm per user.
+1. ~15k concurrent browse / club-detail / Wall TV connections.
+2. Spike guest register at `opens_at` with capacity ≪ demand (verify no oversell).
+3. Idempotent double-submit storm per student code.
 4. Cancel + promote under contention.
-5. Measure p95 register latency and error budget (`CLUB_FULL` vs 5xx).
+5. With virtual queue on: admit job + intent fulfillment under backlog.
+6. Measure p95 register latency and error budget (`CLUB_FULL` vs 5xx).

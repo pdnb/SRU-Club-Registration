@@ -77,4 +77,4 @@ Auth::login($user, remember: true);
 
 ## Open Questions
 
-None for product intent. Ops: put real `OIDC_*` values in `.env` (not committed).
+None for product intent. Ops: put real `OIDC_*` values in `.env` (not committed). **Status: implemented.**

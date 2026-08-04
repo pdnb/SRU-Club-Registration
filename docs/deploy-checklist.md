@@ -45,6 +45,11 @@ Production `.env` must **not** use local defaults.
 | `STUDENT_DIRECTORY_DRIVER` | `http` (never `fake` in prod) |
 | `STUDENT_DIRECTORY_BASE_URL` | real SIS API |
 | `STUDENT_DIRECTORY_TOKEN` | set |
+| `AUTH_LOCAL_LOGIN_ENABLED` | `false` |
+| `OIDC_CLIENT_ID` / `OIDC_CLIENT_SECRET` | set |
+| `OIDC_AUTHORIZE_URL` / `OIDC_TOKEN_URL` / `OIDC_USERINFO_URL` | production IdP |
+| `OIDC_REDIRECT_URI` | `${APP_URL}/auth/sso/callback` (must match IdP) |
+| `OIDC_EMAIL_DOMAIN` | university domain (e.g. `sru.ac.th`) |
 | `REVERB_*` / `VITE_REVERB_*` | production host, TLS scheme, strong secrets |
 
 - [ ] All keys above verified on the server
@@ -137,9 +142,10 @@ php artisan up
 - [ ] Clubs, quotas, capacities correct for the open
 - [ ] Round `opens_at` / `closes_at` and status verified
 - [ ] Virtual queue: `virtual_queue_enabled` + `virtual_queue_admit_rate` set intentionally
-- [ ] Staff / officer / admin accounts exist; passwords rotated from seed defaults
+- [ ] Staff / officer / admin can sign in via SSO; at least one admin can open `/staff/users`
+- [ ] `AUTH_LOCAL_LOGIN_ENABLED=false` (or emergency accounts rotated if temporarily true)
 - [ ] StudentDirectory `http` driver returns real students (smoke one known code)
-- [ ] RBAC: staff cannot hit student-only paths; officers scoped to their clubs
+- [ ] RBAC: pending SSO users stay on `/auth/pending`; officers scoped to their clubs
 
 ---
 
@@ -153,12 +159,14 @@ php artisan up
 - [ ] Duplicate register → `ALREADY_REGISTERED` (no double seat)
 - [ ] Waitlist when full (if applicable)
 - [ ] Cancel own registration (if window allows)
-- [ ] Wall TV `GET /wall` updates seats (Reverb)
+- [ ] Wall TV `GET /wall` shows seats (Livewire poll refresh)
 - [ ] QR print sheet loads for authorized role
 
 ### Staff
 
-- [ ] Staff login (not guest flow)
+- [ ] SSO login → console (or pending if no role)
+- [ ] Admin assigns role at `/staff/users`; user can then open `/staff`
+- [ ] Local password path disabled or emergency-only
 - [ ] Dashboard / rounds / years
 - [ ] Club members + waitlist + CSV/Excel export
 - [ ] Officer assign
@@ -178,7 +186,7 @@ php artisan up
 
 From [`concurrency.md`](concurrency.md) — do not skip for a real open day:
 
-- [ ] ~15k concurrent waiting-room / browse connections
+- [ ] ~15k concurrent browse / club-detail / Wall TV connections
 - [ ] Spike register at `opens_at` with capacity ≪ demand → **zero oversell**
 - [ ] Idempotent double-submit storm per user
 - [ ] Cancel + promote under contention
@@ -244,6 +252,8 @@ QUEUE_CONNECTION=redis
 SESSION_DRIVER=redis
 BROADCAST_CONNECTION=reverb
 STUDENT_DIRECTORY_DRIVER=http
+AUTH_LOCAL_LOGIN_ENABLED=false
+# OIDC_* required for staff SSO
 ```
 
 ```bash
