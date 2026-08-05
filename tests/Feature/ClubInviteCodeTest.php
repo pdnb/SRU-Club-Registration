@@ -359,6 +359,36 @@ class ClubInviteCodeTest extends TestCase
         app(ClubInviteCodeService::class)->generate($club, $staff, ClubInviteCodeService::MAX_BATCH + 1);
     }
 
+    public function test_generate_retries_after_unique_collision_inside_transaction(): void
+    {
+        $club = $this->makeOpenClub();
+        $staff = $this->makeUserWithPermissions('staff', ['clubs.manage_invite_codes']);
+
+        ClubInviteCode::query()->create([
+            'club_id' => $club->id,
+            'code' => '111111',
+            'status' => ClubInviteCode::STATUS_UNUSED,
+            'created_by_user_id' => $staff->id,
+        ]);
+
+        $service = new class extends ClubInviteCodeService
+        {
+            /** @var list<string> */
+            private array $codes = ['111111', '222222'];
+
+            protected function randomCode(): string
+            {
+                return array_shift($this->codes) ?? '999999';
+            }
+        };
+
+        $created = $service->generate($club, $staff, 1);
+
+        $this->assertCount(1, $created);
+        $this->assertSame('222222', $created[0]->code);
+        $this->assertSame(2, ClubInviteCode::query()->where('club_id', $club->id)->count());
+    }
+
     public function test_staff_can_filter_unused_codes_by_search(): void
     {
         $club = $this->makeOpenClub();

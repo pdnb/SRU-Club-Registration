@@ -98,15 +98,19 @@ class ClubInviteCodeService
     private function createUniqueCode(Club $club, User $actor): ClubInviteCode
     {
         for ($attempt = 0; $attempt < 40; $attempt++) {
-            $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+            $code = $this->randomCode();
 
+            // Postgres aborts the whole transaction on unique violations; a nested
+            // transaction creates a savepoint so we can retry without 25P02.
             try {
-                return ClubInviteCode::query()->create([
-                    'club_id' => $club->id,
-                    'code' => $code,
-                    'status' => ClubInviteCode::STATUS_UNUSED,
-                    'created_by_user_id' => $actor->id,
-                ]);
+                return DB::transaction(function () use ($club, $actor, $code) {
+                    return ClubInviteCode::query()->create([
+                        'club_id' => $club->id,
+                        'code' => $code,
+                        'status' => ClubInviteCode::STATUS_UNUSED,
+                        'created_by_user_id' => $actor->id,
+                    ]);
+                });
             } catch (UniqueConstraintViolationException) {
                 continue;
             }
@@ -117,5 +121,10 @@ class ClubInviteCodeService
             'สร้างรหัสไม่สำเร็จ กรุณาลองใหม่',
             500
         );
+    }
+
+    protected function randomCode(): string
+    {
+        return str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
     }
 }
