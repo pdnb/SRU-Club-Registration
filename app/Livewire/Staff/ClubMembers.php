@@ -2,13 +2,16 @@
 
 namespace App\Livewire\Staff;
 
+use App\Exceptions\DomainException;
 use App\Models\Club;
 use App\Models\Registration;
 use App\Models\Role;
 use App\Models\User;
 use App\Models\WaitlistEntry;
 use App\Services\Audit\AuditLogger;
+use App\Services\Registration\RegistrationService;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
@@ -40,6 +43,46 @@ class ClubMembers extends Component
         abort_unless($user?->canViewClubMembers($club), 403);
 
         $this->club = $club->load(['quota', 'round', 'officers']);
+    }
+
+    public function cancelRegistration(int $registrationId, RegistrationService $registrations, AuditLogger $audit): void
+    {
+        $actor = Auth::user();
+        abort_unless(
+            $actor
+            && $actor->canViewClubMembers($this->club)
+            && $actor->hasPermission('registrations.cancel'),
+            403
+        );
+
+        $registration = Registration::query()
+            ->with('user')
+            ->where('club_id', $this->club->id)
+            ->where('id', $registrationId)
+            ->whereIn('status', ['confirmed', 'waitlisted'])
+            ->first();
+
+        abort_unless($registration, 404);
+
+        $previousStatus = $registration->status;
+
+        try {
+            $registrations->cancelByStaff($registration, (string) Str::uuid());
+        } catch (DomainException $e) {
+            $this->flashMessage = $e->getMessage();
+
+            return;
+        }
+
+        $audit->log($actor, 'registration.cancelled_by_staff', $registration, [
+            'user_id' => $registration->user_id,
+            'student_code' => $registration->user?->student_code,
+            'club_id' => $this->club->id,
+            'previous_status' => $previousStatus,
+        ]);
+
+        $this->club->load('quota');
+        $this->flashMessage = 'ยกเลิกการสมัครของ '.($registration->user?->name ?? 'นักศึกษา').' แล้ว';
     }
 
     public function assignOfficer(AuditLogger $audit): void
@@ -182,6 +225,7 @@ class ClubMembers extends Component
         $canViewWaitlist = $user?->canViewClubWaitlist($this->club) ?? false;
         $canExport = $user
             && ($user->hasPermission('reports.export_own_club') || $user->hasPermission('reports.export'));
+        $canCancel = $user?->hasPermission('registrations.cancel') ?? false;
 
         $tab = $this->tab;
         if ($tab === 'waitlist' && ! $canViewWaitlist) {
@@ -213,6 +257,7 @@ class ClubMembers extends Component
             'waitlist' => $waitlist,
             'canViewWaitlist' => $canViewWaitlist,
             'canExport' => $canExport,
+            'canCancel' => $canCancel,
             'canManageOfficers' => $user?->hasPermission('clubs.manage') || $user?->hasPermission('users.manage'),
             'officers' => $this->club->officers,
             'activeTab' => $tab,

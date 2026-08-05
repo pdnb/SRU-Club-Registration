@@ -2,7 +2,7 @@
 
 Pre-production and release checklist for the Laravel Livewire club registration system (target ~15k concurrent at open).
 
-Related: [`concurrency.md`](concurrency.md), [`README.md`](README.md), root [`README.md`](../README.md).
+Related: [`concurrency.md`](concurrency.md), [`cloudflare.md`](cloudflare.md), [`README.md`](README.md), root [`README.md`](../README.md).
 
 ---
 
@@ -51,6 +51,8 @@ Production `.env` must **not** use local defaults.
 | `OIDC_REDIRECT_URI` | `${APP_URL}/auth/sso/callback` (must match IdP) |
 | `OIDC_EMAIL_DOMAIN` | university domain (e.g. `sru.ac.th`) |
 | `REVERB_*` / `VITE_REVERB_*` | production host, TLS scheme, strong secrets |
+| `TRUSTED_PROXIES` | `*` (only if origin firewalled to Cloudflare IPs) or CF CIDR list — see [`cloudflare.md`](cloudflare.md) |
+| `SESSION_SECURE_COOKIE` | `true` (HTTPS / behind Cloudflare) |
 
 - [ ] All keys above verified on the server
 - [ ] No secrets in git / CI logs
@@ -84,6 +86,18 @@ Production `.env` must **not** use local defaults.
 - [ ] Web server document root = `public/`
 - [ ] HTTPS + HSTS; cookies `Secure` / `SameSite` appropriate
 - [ ] Horizon UI (`/horizon`) restricted to admins only
+
+### Cloudflare (if used)
+
+Full runbook: [`cloudflare.md`](cloudflare.md).
+
+- [ ] DNS orange-cloud; origin firewall limited to [Cloudflare IPs](https://www.cloudflare.com/ips/)
+- [ ] SSL/TLS mode **Full (strict)**; origin cert valid
+- [ ] `TRUSTED_PROXIES` + `SESSION_SECURE_COOKIE=true` set on the app
+- [ ] Cache Rules: bypass Livewire / HTML; cache only `/build/*` (and static assets)
+- [ ] Bot / WAF / edge rate limits tuned on staging (Managed Challenge preferred over aggressive Bot Fight)
+- [ ] WebSockets enabled; Reverb path matches Echo (`VITE_REVERB_PATH`) + Nginx
+- [ ] Load-test bypass arranged if edge challenges would block k6
 
 ### Long-running processes (Supervisor / systemd)
 
@@ -184,14 +198,15 @@ php artisan up
 
 ## 7. Load-test gate (before public open)
 
-From [`concurrency.md`](concurrency.md) — do not skip for a real open day:
+Follow **[`load-test.md`](load-test.md)** for runnable k6 scripts + integrity verify. From [`concurrency.md`](concurrency.md) — do not skip for a real open day:
 
-- [ ] ~15k concurrent browse / club-detail / Wall TV connections
-- [ ] Spike register at `opens_at` with capacity ≪ demand → **zero oversell**
-- [ ] Idempotent double-submit storm per user
-- [ ] Cancel + promote under contention
+- [ ] Staging prep: `STUDENT_DIRECTORY_DRIVER=loadtest`, `php artisan db:seed --class=LoadTestSeeder`
+- [ ] Register spike ladder (200 → 500 → 1000 → 2000 VUs) against `/clubs/load-test-club` — k6 thresholds green
+- [ ] `php artisan loadtest:verify --club=load-test-club` → **zero oversell**, quota matches confirmed, no double seat-rights
+- [ ] Idempotent double-submit storm (`loadtest/k6/idempotent_storm.js`)
 - [ ] p95 register latency and error mix recorded (`CLUB_FULL` / `RATE_LIMITED` / `LOCK_BUSY` vs 5xx)
 - [ ] Redis / MySQL / Horizon metrics within budget at peak
+- [ ] (Later) ~15k concurrent browse / club-detail / Wall TV — out of scope for round-1 scripts
 
 ---
 
@@ -250,10 +265,13 @@ DB_CONNECTION=mysql
 CACHE_STORE=redis
 QUEUE_CONNECTION=redis
 SESSION_DRIVER=redis
+SESSION_SECURE_COOKIE=true
 BROADCAST_CONNECTION=reverb
 STUDENT_DIRECTORY_DRIVER=http
 AUTH_LOCAL_LOGIN_ENABLED=false
+TRUSTED_PROXIES=*
 # OIDC_* required for staff SSO
+# TRUSTED_PROXIES=* only when origin is firewalled to Cloudflare IPs — see cloudflare.md
 ```
 
 ```bash

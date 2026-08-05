@@ -50,6 +50,7 @@ return [
     ],
 
     'student_directory' => [
+        // Drivers: fake | http | loadtest (LT###### pattern; staging only — blocked in production)
         'driver' => env('STUDENT_DIRECTORY_DRIVER', 'fake'),
         'base_url' => env('STUDENT_DIRECTORY_BASE_URL'),
         'token' => env('STUDENT_DIRECTORY_TOKEN'),

@@ -29,6 +29,7 @@ class DatabaseSeeder extends Seeder
             'registrations.create' => 'Register for a club',
             'registrations.view_own' => 'View own registration',
             'registrations.cancel_own' => 'Cancel own registration',
+            'registrations.cancel' => 'Cancel registration on behalf of student',
             'registrations.receipt' => 'Download own receipt',
             'waitlist.join' => 'Join waitlist',
             'waitlist.leave_own' => 'Leave own waitlist entry',
@@ -98,6 +99,7 @@ class DatabaseSeeder extends Seeder
             'metrics.view',
             'students.view',
             'audit.view',
+            'registrations.cancel',
         ]);
 
         $student = Role::query()->firstOrCreate(['name' => 'student'], ['label' => 'Student']);

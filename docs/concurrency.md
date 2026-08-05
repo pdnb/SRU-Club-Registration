@@ -244,9 +244,10 @@ After any successful change to `registered_count`:
 
 ## Load-Test Checklist (pre-production)
 
-1. ~15k concurrent browse / club-detail / Wall TV connections.
-2. Spike guest register at `opens_at` with capacity ≪ demand (verify no oversell).
-3. Idempotent double-submit storm per student code.
-4. Cancel + promote under contention.
-5. With virtual queue on: admit job + intent fulfillment under backlog.
-6. Measure p95 register latency and error budget (`CLUB_FULL` vs 5xx).
+See **[`load-test.md`](load-test.md)** for k6 commands and integrity verify.
+
+1. Staging register spike ladder (start well below 15k; capacity ≪ demand) → **zero oversell** (`loadtest:verify`).
+2. Idempotent double-submit storm per student code.
+3. Measure p95 register latency and error budget (`CLUB_FULL` vs 5xx).
+4. (Later) ~15k concurrent browse / club-detail / Wall TV connections.
+5. (Later) Cancel + promote under contention; virtual queue admit + intent backlog.

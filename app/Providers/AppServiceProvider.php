@@ -7,10 +7,12 @@ use App\Contracts\StudentDirectory;
 use App\Models\User;
 use App\Services\Students\FakeStudentDirectory;
 use App\Services\Students\HttpStudentDirectory;
+use App\Services\Students\LoadTestStudentDirectory;
 use App\Services\Students\StudentRecord;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Socialite\Contracts\Factory as SocialiteFactory;
+use RuntimeException;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -21,6 +23,16 @@ class AppServiceProvider extends ServiceProvider
 
             if ($driver === 'http') {
                 return $app->make(HttpStudentDirectory::class);
+            }
+
+            if ($driver === 'loadtest') {
+                if ($app->environment('production')) {
+                    throw new RuntimeException(
+                        'STUDENT_DIRECTORY_DRIVER=loadtest is not allowed when APP_ENV=production.'
+                    );
+                }
+
+                return new LoadTestStudentDirectory;
             }
 
             $directory = new FakeStudentDirectory;

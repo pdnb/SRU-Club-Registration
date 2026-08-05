@@ -1,4 +1,4 @@
-<div wire:poll.30s="refreshSeats">
+<div wire:poll.5s="refreshSeats">
     <a href="{{ route('clubs.index') }}" wire:navigate class="inline-flex min-h-11 items-center text-sm font-medium text-[var(--color-primary)]">
         ← ย้อนกลับ
     </a>
@@ -47,7 +47,7 @@
     @endif
 
     <div class="mt-8 space-y-3 text-sm text-[var(--color-text-muted)]">
-        <p>นักศึกษาสมัครได้เพียง 1 ที่นั่ง (ยืนยันแล้วหรือรอคิว) ต่อรอบ</p>
+        {{-- <p>นักศึกษาสมัครได้เพียง 1 ที่นั่ง (ยืนยันแล้วหรือรอคิว) ต่อรอบ</p> --}}
         @if ($canPrintQr ?? false)
             <p>
                 <a href="{{ route('clubs.print-qr', $club) }}" class="font-medium text-[var(--color-cta)]">

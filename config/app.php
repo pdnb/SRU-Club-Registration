@@ -123,4 +123,20 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Trusted Proxies
+    |--------------------------------------------------------------------------
+    |
+    | When the app sits behind Cloudflare (or another reverse proxy), set this
+    | so Request::ip() and HTTPS detection use X-Forwarded-* headers.
+    |
+    | Use "*" only when the origin firewall accepts Cloudflare IPs only.
+    | Otherwise set a comma-separated list of CIDRs. Leave empty locally.
+    | See docs/cloudflare.md.
+    |
+    */
+
+    'trusted_proxies' => env('TRUSTED_PROXIES'),
+
 ];

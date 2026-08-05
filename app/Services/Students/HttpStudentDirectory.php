@@ -44,7 +44,7 @@ class HttpStudentDirectory implements StudentDirectory
 
         return new StudentRecord(
             studentCode: (string) $data['code'],
-            eligible: ((string) ($data['status'] ?? '')) === 'active',
+            eligible: true,
             displayName: $this->resolveDisplayName($data),
             facultyCode: $this->nullableString($data['faculty_id'] ?? null),
             majorCode: $this->nullableString($data['department_id'] ?? null),

@@ -106,6 +106,9 @@
                         <th class="py-2 pr-3 font-medium">รหัสนักศึกษา</th>
                         <th class="py-2 pr-3 font-medium">ชื่อ-นามสกุล</th>
                         <th class="py-2 font-medium">เข้าร่วมเมื่อ</th>
+                        @if ($canCancel)
+                            <th class="py-2 pl-3 font-medium"></th>
+                        @endif
                     </tr>
                 </thead>
                 <tbody>
@@ -117,10 +120,24 @@
                             <td class="py-3 text-[var(--color-text-muted)]">
                                 {{ $entry->created_at?->timezone(config('app.timezone'))->format('d M Y H:i') }}
                             </td>
+                            @if ($canCancel)
+                                <td class="py-3 pl-3 text-right">
+                                    @if ($entry->registration_id)
+                                        <button
+                                            type="button"
+                                            class="btn-danger"
+                                            wire:click="cancelRegistration({{ $entry->registration_id }})"
+                                            wire:confirm="ยกเลิกการสมัครรอคิวของ {{ $entry->user?->name }}?"
+                                        >
+                                            ยกเลิก
+                                        </button>
+                                    @endif
+                                </td>
+                            @endif
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="4" class="py-8 text-center text-[var(--color-text-muted)]">รายชื่อรอว่าง</td>
+                            <td colspan="{{ $canCancel ? 5 : 4 }}" class="py-8 text-center text-[var(--color-text-muted)]">รายชื่อรอว่าง</td>
                         </tr>
                     @endforelse
                 </tbody>
@@ -135,6 +152,9 @@
                         <th class="py-2 pr-3 font-medium">ชื่อ-นามสกุล</th>
                         <th class="py-2 pr-3 font-medium">อ้างอิง</th>
                         <th class="py-2 font-medium">ยืนยันเมื่อ</th>
+                        @if ($canCancel)
+                            <th class="py-2 pl-3 font-medium"></th>
+                        @endif
                     </tr>
                 </thead>
                 <tbody>
@@ -146,10 +166,22 @@
                             <td class="py-3 text-[var(--color-text-muted)]">
                                 {{ $registration->confirmed_at?->timezone(config('app.timezone'))->format('d M Y H:i') }}
                             </td>
+                            @if ($canCancel)
+                                <td class="py-3 pl-3 text-right">
+                                    <button
+                                        type="button"
+                                        class="btn-danger"
+                                        wire:click="cancelRegistration({{ $registration->id }})"
+                                        wire:confirm="ยกเลิกการสมัครของ {{ $registration->user?->name }}?"
+                                    >
+                                        ยกเลิก
+                                    </button>
+                                </td>
+                            @endif
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="4" class="py-8 text-center text-[var(--color-text-muted)]">ยังไม่มีสมาชิกที่ยืนยัน</td>
+                            <td colspan="{{ $canCancel ? 5 : 4 }}" class="py-8 text-center text-[var(--color-text-muted)]">ยังไม่มีสมาชิกที่ยืนยัน</td>
                         </tr>
                     @endforelse
                 </tbody>

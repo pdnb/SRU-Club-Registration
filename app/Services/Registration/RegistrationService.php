@@ -2,8 +2,8 @@
 
 namespace App\Services\Registration;
 
-use App\Exceptions\DomainException;
 use App\Events\RegistrationConfirmed;
+use App\Exceptions\DomainException;
 use App\Jobs\PromoteWaitlistJob;
 use App\Models\Club;
 use App\Models\ClubQuota;
@@ -52,15 +52,44 @@ class RegistrationService
             'action' => 'cancel',
             'reason' => $reason,
         ], function () use ($user, $reason) {
-            return $this->performCancel($user, $reason);
+            return $this->performCancel($user, $reason, overridePolicy: false, notify: true);
         });
+    }
+
+    /**
+     * Staff override: cancel a specific active registration regardless of allow_cancel /
+     * round status. Does not enqueue a student notification.
+     */
+    public function cancelByStaff(Registration $registration, string $idempotencyKey): array
+    {
+        $student = User::query()->findOrFail($registration->user_id);
+
+        return $this->mutate($student, 'cancel', $idempotencyKey, [
+            'action' => 'cancel_by_staff',
+            'registration_id' => $registration->id,
+            'reason' => 'staff_override',
+        ], function () use ($student, $registration) {
+            return $this->performCancel(
+                $student,
+                'staff_override',
+                overridePolicy: true,
+                notify: false,
+                registrationId: $registration->id,
+            );
+        }, skipRateLimit: true);
     }
 
     /**
      * @param  callable(): array{code:int,body:array}  $callback
      */
-    private function mutate(User $user, string $route, string $idempotencyKey, array $payload, callable $callback): array
-    {
+    private function mutate(
+        User $user,
+        string $route,
+        string $idempotencyKey,
+        array $payload,
+        callable $callback,
+        bool $skipRateLimit = false,
+    ): array {
         $requestHash = hash('sha256', json_encode($this->normalizePayload($payload)));
 
         $existing = IdempotencyKey::query()
@@ -76,7 +105,9 @@ class RegistrationService
             return $existing->response_body;
         }
 
-        $this->assertRateLimit($user);
+        if (! $skipRateLimit) {
+            $this->assertRateLimit($user);
+        }
 
         $lock = Cache::lock("register:user:{$user->id}", 5);
 
@@ -101,7 +132,9 @@ class RegistrationService
                 return $outcome['body'];
             });
 
-            RateLimiter::hit($this->rateLimitKey($user), 10);
+            if (! $skipRateLimit) {
+                RateLimiter::hit($this->rateLimitKey($user), 10);
+            }
 
             return $result;
         } catch (QueryException $e) {
@@ -253,14 +286,24 @@ class RegistrationService
     /**
      * @return array{code:int,body:array}
      */
-    private function performCancel(User $user, ?string $reason): array
-    {
-        $registration = Registration::query()
+    private function performCancel(
+        User $user,
+        ?string $reason,
+        bool $overridePolicy = false,
+        bool $notify = true,
+        ?int $registrationId = null,
+    ): array {
+        $query = Registration::query()
             ->with(['club.round', 'waitlistEntry'])
             ->where('user_id', $user->id)
             ->whereIn('status', ['confirmed', 'waitlisted'])
-            ->lockForUpdate()
-            ->first();
+            ->lockForUpdate();
+
+        if ($registrationId !== null) {
+            $query->where('id', $registrationId);
+        }
+
+        $registration = $query->first();
 
         if (! $registration) {
             throw new DomainException('NOT_REGISTERED', 'ไม่มีการสมัครที่ใช้งานอยู่ให้ยกเลิก', 404);
@@ -269,7 +312,7 @@ class RegistrationService
         $club = $registration->club;
         $round = $club->round;
 
-        if (! $round->allowsCancel() || ! $club->allow_cancel) {
+        if (! $overridePolicy && (! $round->allowsCancel() || ! $club->allow_cancel)) {
             throw new DomainException('CANCEL_NOT_ALLOWED', 'ไม่อนุญาตให้ยกเลิกการสมัครนี้', 403);
         }
 
@@ -298,17 +341,19 @@ class RegistrationService
                 ]);
         }
 
-        NotificationOutbox::query()->create([
-            'user_id' => $user->id,
-            'channel' => 'email',
-            'template' => 'registration_cancelled',
-            'payload' => [
-                'registration_id' => $registration->id,
-                'club_id' => $club->id,
-            ],
-            'status' => 'pending',
-            'available_at' => now(),
-        ]);
+        if ($notify) {
+            NotificationOutbox::query()->create([
+                'user_id' => $user->id,
+                'channel' => 'email',
+                'template' => 'registration_cancelled',
+                'payload' => [
+                    'registration_id' => $registration->id,
+                    'club_id' => $club->id,
+                ],
+                'status' => 'pending',
+                'available_at' => now(),
+            ]);
+        }
 
         $body = [
             'code' => 'CANCELLED',

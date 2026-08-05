@@ -63,6 +63,7 @@ Guest flows enforce eligibility + round/club rules in services, not permission m
 | `metrics.view` | Staff dashboard metrics |
 | `students.view` | View student eligibility |
 | `audit.view` | View audit logs (read-only) |
+| `registrations.cancel` | Cancel a student's registration (override cancel policy; no student notify) |
 
 ### Admin
 
@@ -82,6 +83,7 @@ Guest flows enforce eligibility + round/club rules in services, not permission m
 | `registrations.create` | Y | — | — | Y |
 | `registrations.view_own` | Y | Y | Y | Y |
 | `registrations.cancel_own` | Y | — | — | Y |
+| `registrations.cancel` | — | — | Y | Y |
 | `registrations.receipt` | Y | — | — | Y |
 | `waitlist.join` | Y | — | — | Y |
 | `waitlist.leave_own` | Y | — | — | Y |
@@ -125,6 +127,7 @@ Authorize staff Livewire actions with these permissions:
 | Print club QR sheet | `clubs.print_qr` |
 | Manage / print club invite codes | `clubs.manage_invite_codes` |
 | Club members / waitlist / officer assign | Scoped officer perms or staff |
+| Cancel member registration (staff) | `registrations.cancel` |
 
 ### Public / guest (no staff role required)
 

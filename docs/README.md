@@ -19,7 +19,7 @@ Schema and domain contract for a high-concurrency university club registration s
 | Public Wall TV seat dashboard (`/wall`, Livewire poll) | Done |
 | Staff OIDC SSO + pending page + `/staff/users` | Done |
 | Horizon package (use with Redis in production) | Done |
-| Load-test / production Redis ops | See [deploy-checklist.md](deploy-checklist.md) |
+| Load-test / production Redis ops | See [load-test.md](load-test.md) + [deploy-checklist.md](deploy-checklist.md) |
 
 ## Locked decisions
 
@@ -53,6 +53,8 @@ Schema and domain contract for a high-concurrency university club registration s
 | [rbac.md](rbac.md) | Roles, permissions, UI action enforcement map |
 | [websocket-events.md](websocket-events.md) | Channels and event payloads |
 | [deploy-checklist.md](deploy-checklist.md) | Pre-production deploy, smoke, load-test, rollback |
+| [cloudflare.md](cloudflare.md) | Cloudflare DNS/SSL, cache bypass, WAF, WebSockets, trust proxies |
+| [load-test.md](load-test.md) | k6 register spike scripts, thresholds, integrity verify |
 | [deploy-hestia.md](deploy-hestia.md) | HestiaCP-specific deploy guide |
 | [../design-system/club-registration/MASTER.md](../design-system/club-registration/MASTER.md) | Mobile-first UI design system |
 
@@ -85,7 +87,7 @@ Follow **[deploy-checklist.md](deploy-checklist.md)** end-to-end. Highlights:
 
 1. Point `.env` at MySQL + Redis; configure `OIDC_*`, `STUDENT_DIRECTORY_*`, `AUTH_LOCAL_LOGIN_ENABLED=false`.
 2. Run Horizon + Reverb + scheduler.
-3. Load-test browse / register spike (~15k concurrent) with capacity ≪ demand.
+3. Load-test register spike on staging ([load-test.md](load-test.md)) with capacity ≪ demand; run `loadtest:verify`.
 4. Verify no oversell, idempotent double-submit, cancel+promote under contention; SSO + role assign smoke.
 
 ## CSRF note

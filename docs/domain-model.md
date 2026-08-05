@@ -239,7 +239,7 @@ failed → dead
 4. **Eligible only:** Register / waitlist requires `student_profiles.status = 'eligible'`.
 5. **Window + toggle:** Register requires round `status = open`, `now ∈ [opens_at, closes_at]`, and `clubs.is_open = true`.
 6. **Idempotency:** Register / waitlist / cancel with the same `Idempotency-Key` + user returns the original outcome.
-7. **Cancel policy:** Cancel allowed only if round `allow_cancel` and club `allow_cancel` and round still `open` (unless admin override).
+7. **Cancel policy:** Student cancel allowed only if round `allow_cancel` and club `allow_cancel` and round still `open`. Staff cancel (`registrations.cancel`) overrides policy, sets `cancel_reason = staff_override`, frees the seat / promotes waitlist, and does **not** enqueue a student notification.
 8. **Waitlist opt-in:** Joining waitlist requires `clubs.allow_waitlist = true` and club at capacity (or race that lost the seat).
 9. **Guest register is public form, not staff auth:** Anonymous visitors may open club detail and submit register/waitlist/cancel with student code + name (directory + eligibility + round/club rules). Staff console remains SSO/RBAC-gated.
 10. **QR is a deep link only:** Printed QR encodes the club detail URL; it does not encode check-in tokens or registration credentials.

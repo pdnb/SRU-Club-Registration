@@ -2,7 +2,7 @@
 
 คู่มือ deploy Laravel Livewire ระบบสมัครชมรมไปยัง **Hestia Control Panel**
 
-เกี่ยวข้อง: [`deploy-checklist.md`](deploy-checklist.md), [`concurrency.md`](concurrency.md), root [`README.md`](../README.md)
+เกี่ยวข้อง: [`deploy-checklist.md`](deploy-checklist.md), [`cloudflare.md`](cloudflare.md), [`concurrency.md`](concurrency.md), root [`README.md`](../README.md)
 
 แทนที่ placeholder ด้านล่าง:
 
@@ -238,6 +238,8 @@ php /home/USER/web/DOMAIN/app/artisan horizon:status
 
 ฝั่ง browser ใช้ `REVERB_PORT=443` + `REVERB_SCHEME=https`  
 process จริงฟังที่ `127.0.0.1:8080`
+
+ถ้าโดเมนอยู่หลัง **Cloudflare** (orange cloud): เปิด WebSockets ใน CF และจัด path ให้ตรงกับ Echo — ดู [`cloudflare.md`](cloudflare.md). ตัวอย่างด้านล่างใช้ `/app`; ฝั่ง client ดีฟอลต์เป็น `/ws` (`VITE_REVERB_PATH`) — เลือก path เดียวแล้วตั้ง Nginx + `VITE_REVERB_PATH` ให้ตรงกัน
 
 ใน Hestia: **Web** → domain → custom Nginx config (หรือ nginx templates) เพิ่ม:
 
