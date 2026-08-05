@@ -53,7 +53,6 @@ Schema and domain contract for a high-concurrency university club registration s
 | [rbac.md](rbac.md) | Roles, permissions, UI action enforcement map |
 | [websocket-events.md](websocket-events.md) | Channels and event payloads |
 | [deploy-checklist.md](deploy-checklist.md) | Pre-production deploy, smoke, load-test, rollback |
-| [cloudflare.md](cloudflare.md) | Cloudflare DNS/SSL, cache bypass, WAF, WebSockets, trust proxies |
 | [load-test.md](load-test.md) | k6 register spike scripts, thresholds, integrity verify |
 | [deploy-hestia.md](deploy-hestia.md) | HestiaCP-specific deploy guide |
 | [../design-system/club-registration/MASTER.md](../design-system/club-registration/MASTER.md) | Mobile-first UI design system |
