@@ -22,7 +22,7 @@ class ClubRosterIndex extends Component
         $user = Auth::user();
         $clubs = $user->accessibleMemberClubs()
             ->with(['quota', 'round'])
-            ->orderBy('name')
+            ->orderBy('id')
             ->get();
 
         return view('livewire.staff.club-roster-index', [

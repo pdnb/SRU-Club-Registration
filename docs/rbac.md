@@ -1,6 +1,6 @@
 # RBAC — Club Registration
 
-Roles, permissions, and enforcement notes for staff console (Sanctum session + OIDC SSO). Guest student registration does **not** use these permissions — identity is student code + phone via StudentDirectory.
+Roles, permissions, and enforcement notes for staff console (Sanctum session + OIDC SSO). Guest student registration does **not** use these permissions — identity is student code via StudentDirectory.
 
 Related: [`domain-model.md`](domain-model.md), [`schema.sql`](schema.sql) (`roles`, `permissions`, `role_user`, `role_permission`, `club_user`), [`specs/staff-sso-login.md`](specs/staff-sso-login.md).
 
@@ -44,6 +44,7 @@ Guest flows enforce eligibility + round/club rules in services, not permission m
 | `clubs.view_members` | View member list for assigned clubs |
 | `clubs.update_own` | Update profile fields for assigned clubs (not capacity without staff) |
 | `clubs.print_qr` | Open print sheet for assigned clubs |
+| `clubs.manage_invite_codes` | Manage / print invite codes for assigned clubs |
 | `waitlist.view_own_club` | View waitlist for assigned clubs |
 | `reports.export_own_club` | Export members for assigned clubs |
 
@@ -89,6 +90,7 @@ Guest flows enforce eligibility + round/club rules in services, not permission m
 | `clubs.view_members` | — | Y* | Y | Y |
 | `clubs.update_own` | — | Y* | Y | Y |
 | `clubs.print_qr` | — | Y* | Y | Y |
+| `clubs.manage_invite_codes` | — | Y* | Y | Y |
 | `waitlist.view_own_club` | — | Y* | Y | Y |
 | `reports.export_own_club` | — | Y* | Y | Y |
 | `clubs.manage` | — | — | Y | Y |
@@ -121,6 +123,7 @@ Authorize staff Livewire actions with these permissions:
 | Users / roles admin (`/staff/users`) | `users.manage` / `roles.manage` |
 | Audit log viewer | `audit.view` |
 | Print club QR sheet | `clubs.print_qr` |
+| Manage / print club invite codes | `clubs.manage_invite_codes` |
 | Club members / waitlist / officer assign | Scoped officer perms or staff |
 
 ### Public / guest (no staff role required)
@@ -129,7 +132,7 @@ Authorize staff Livewire actions with these permissions:
 |---------|--------|
 | `/clubs`, `/clubs/{slug}` | Public |
 | Guest register / waitlist on club detail | Public form + StudentDirectory + domain rules |
-| `/my-registration` lookup + cancel | Public form (code + phone) |
+| `/my-registration` lookup + cancel | Public form (student code) |
 | `/wall` | Public (read-only) |
 | `/login`, `/auth/sso/*` | Guest middleware |
 | `/auth/pending` | Authenticated, no console role |
@@ -140,7 +143,7 @@ Authenticated with roles but no console permissions: 403 on staff routes.
 
 ## Auth Model
 
-- **Students:** no staff login. Guest upsert on register; status via code + phone.
+- **Students:** no staff login. Guest upsert on register; status via student code.
 - **Staff / officer / admin:** OIDC SSO primary (`/auth/sso/redirect` → callback). Session cookie after login.
 - **Local password:** only when `AUTH_LOCAL_LOGIN_ENABLED=true` (emergency/dev). Student-only password attempts are rejected with guidance to guest flow.
 - **Console gate:** `User::canAccessStaffConsole()` (has `admin` / `staff` / `club_officer`).

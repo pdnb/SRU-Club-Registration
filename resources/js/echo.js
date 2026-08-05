@@ -10,6 +10,7 @@ if (key) {
         broadcaster: 'reverb',
         key,
         wsHost: import.meta.env.VITE_REVERB_HOST,
+        wsPath: import.meta.env.VITE_REVERB_PATH ?? '/ws',
         wsPort: import.meta.env.VITE_REVERB_PORT ?? 80,
         wssPort: import.meta.env.VITE_REVERB_PORT ?? 443,
         forceTLS: (import.meta.env.VITE_REVERB_SCHEME ?? 'https') === 'https',

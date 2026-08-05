@@ -2,7 +2,7 @@
 
 ## Objective
 
-Replace authenticated student registration with a guest flow: verify `student_code` via `StudentDirectory`, collect name + phone, register without login. Status lookup and cancel use student code + phone. Virtual queue (when enabled) runs in the background and auto-registers after admit.
+Replace authenticated student registration with a guest flow: verify `student_code` via `StudentDirectory`, collect name, register without login. Status lookup and cancel use student code only. Virtual queue (when enabled) runs in the background and auto-registers after admit.
 
 ## Tech Stack
 
@@ -62,8 +62,8 @@ if ($record === null) {
 
 ## Success Criteria
 
-1. Guest can register with valid directory code + name + phone without login
-2. Guest can view and cancel with code + phone
+1. Guest can register with valid directory code + name without login
+2. Guest can view and cancel with student code
 3. With `virtual_queue_enabled`: register → pending intent/in-queue → after admit job → confirmed or waitlisted
 4. Student-only password login is rejected with guidance to guest flow; staff login still works
 5. `php artisan test` passes

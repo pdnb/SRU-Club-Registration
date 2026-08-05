@@ -34,7 +34,7 @@ class GuestMyRegistrationTest extends TestCase
         $this->get(route('my-registration'))
             ->assertOk()
             ->assertSee('รหัสนักศึกษา')
-            ->assertSee('เบอร์โทรศัพท์');
+            ->assertDontSee('เบอร์โทรศัพท์');
     }
 
     public function test_guest_lookup_shows_registration_and_can_cancel(): void
@@ -45,7 +45,6 @@ class GuestMyRegistrationTest extends TestCase
             ->call('openConfirm', 'register')
             ->set('student_code', '65010001')
             ->set('name', 'สมชาย')
-            ->set('phone', '0812345678')
             ->call('confirm')
             ->assertRedirect(route('my-registration'));
 
@@ -67,7 +66,7 @@ class GuestMyRegistrationTest extends TestCase
         ]);
     }
 
-    public function test_lookup_with_wrong_phone_shows_not_found(): void
+    public function test_lookup_with_unknown_student_code_shows_not_found(): void
     {
         $club = $this->makeOpenClub();
 
@@ -75,14 +74,12 @@ class GuestMyRegistrationTest extends TestCase
             ->call('openConfirm', 'register')
             ->set('student_code', '65010001')
             ->set('name', 'สมชาย')
-            ->set('phone', '0812345678')
             ->call('confirm');
 
         session()->forget('guest_identity');
 
         Livewire::test(MyRegistration::class)
-            ->set('student_code', '65010001')
-            ->set('phone', '0899999999')
+            ->set('student_code', '99999999')
             ->call('lookup')
             ->assertSet('flashCode', 'NOT_FOUND')
             ->assertSee('คุณยังไม่ได้สมัครในรอบนี้');

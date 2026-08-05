@@ -16,8 +16,8 @@ The real blocker is failed login, not merely an extra step.
 
 ## Success
 
-- Register with: student code + full name + phone
-- Look up status later with: student code + phone
+- Register with: student code + full name
+- Look up status later with: student code
 - When virtual queue is on: click register → “in queue” → auto-register after admit (no waiting-room UI)
 
 ## Constraint
@@ -26,4 +26,4 @@ No student waiting room; queue runs in the background. Spoofing risk (anyone who
 
 ## Out of scope
 
-OTP / email verification; keeping student password login as an alternative path; requiring name/phone to match the API.
+OTP / email verification; keeping student password login as an alternative path; requiring name to match the API.

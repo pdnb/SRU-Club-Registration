@@ -101,6 +101,19 @@ class User extends Authenticatable
         return $this->clubs()->where('clubs.id', $club->id)->exists();
     }
 
+    public function canManageClubInviteCodes(Club $club): bool
+    {
+        if (! $this->hasPermission('clubs.manage_invite_codes')) {
+            return false;
+        }
+
+        if ($this->hasRole('admin') || $this->hasRole('staff') || $this->hasPermission('clubs.manage')) {
+            return true;
+        }
+
+        return $this->clubs()->where('clubs.id', $club->id)->exists();
+    }
+
     public function canViewClubMembers(Club $club): bool
     {
         if (! $this->hasPermission('clubs.view_members')) {
@@ -131,7 +144,8 @@ class User extends Authenticatable
     {
         return $this->hasPermission('clubs.view_members')
             || $this->hasPermission('waitlist.view_own_club')
-            || $this->hasPermission('reports.export_own_club');
+            || $this->hasPermission('reports.export_own_club')
+            || $this->hasPermission('clubs.manage_invite_codes');
     }
 
     public function canAccessStaffConsole(): bool

@@ -44,7 +44,6 @@ class GuestQueueRegistrationTest extends TestCase
             ->call('openConfirm', 'register')
             ->set('student_code', '65010001')
             ->set('name', 'สมชาย')
-            ->set('phone', '0812345678')
             ->call('confirm')
             ->assertRedirect(route('my-registration'));
 
@@ -74,7 +73,6 @@ class GuestQueueRegistrationTest extends TestCase
             ->call('openConfirm', 'register')
             ->set('student_code', '65010001')
             ->set('name', 'สมชาย')
-            ->set('phone', '0812345678')
             ->call('confirm');
 
         $user = User::query()->where('student_code', '65010001')->firstOrFail();
@@ -107,7 +105,6 @@ class GuestQueueRegistrationTest extends TestCase
             ->call('openConfirm', 'register')
             ->set('student_code', '65010001')
             ->set('name', 'สมชาย')
-            ->set('phone', '0812345678')
             ->call('confirm');
 
         (new AdmitVirtualQueueTicketsJob)->handle(app(VirtualQueueService::class));
@@ -124,7 +121,6 @@ class GuestQueueRegistrationTest extends TestCase
             ->call('openConfirm', 'register')
             ->set('student_code', '65010001')
             ->set('name', 'สมชาย')
-            ->set('phone', '0812345678')
             ->call('confirm');
 
         Livewire::test(MyRegistration::class)

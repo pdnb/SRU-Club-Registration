@@ -42,7 +42,6 @@ class StudentFlowTest extends TestCase
             ->call('openConfirm', 'register')
             ->set('student_code', '65010001')
             ->set('name', 'Demo Student')
-            ->set('phone', '0812345678')
             ->call('confirm')
             ->assertRedirect(route('my-registration'));
 
@@ -59,7 +58,6 @@ class StudentFlowTest extends TestCase
     {
         Livewire::test(MyRegistration::class)
             ->set('student_code', '65010001')
-            ->set('phone', '0812345678')
             ->call('lookup')
             ->assertOk()
             ->assertSee('คุณยังไม่ได้สมัครในรอบนี้')
@@ -74,7 +72,6 @@ class StudentFlowTest extends TestCase
             ->call('openConfirm', 'register')
             ->set('student_code', '65010001')
             ->set('name', 'Demo Student')
-            ->set('phone', '0812345678')
             ->call('confirm');
 
         Livewire::test(MyRegistration::class)

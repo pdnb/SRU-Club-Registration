@@ -36,7 +36,7 @@
     </div>
 
     @if ($flashMessage)
-        <div class="banner {{ str_contains($flashCode ?? '', 'FULL') || str_contains($flashCode ?? '', 'ERROR') || str_contains($flashCode ?? '', 'NOT_') || str_contains($flashCode ?? '', 'ALREADY') || str_contains($flashCode ?? '', 'RATE') || str_contains($flashCode ?? '', 'LOCK') || str_contains($flashCode ?? '', 'CANCEL') || str_contains($flashCode ?? '', 'IDEMPOTENCY') || str_contains($flashCode ?? '', 'QUEUE') || str_contains($flashCode ?? '', 'ROUND') ? 'banner-danger' : 'banner-info' }} mt-4" role="alert">
+        <div class="banner {{ str_contains($flashCode ?? '', 'FULL') || str_contains($flashCode ?? '', 'ERROR') || str_contains($flashCode ?? '', 'NOT_') || str_contains($flashCode ?? '', 'ALREADY') || str_contains($flashCode ?? '', 'RATE') || str_contains($flashCode ?? '', 'LOCK') || str_contains($flashCode ?? '', 'CANCEL') || str_contains($flashCode ?? '', 'IDEMPOTENCY') || str_contains($flashCode ?? '', 'QUEUE') || str_contains($flashCode ?? '', 'ROUND') || str_contains($flashCode ?? '', 'INVITE') ? 'banner-danger' : 'banner-info' }} mt-4" role="alert">
             <strong class="font-semibold">{{ $flashCode }}</strong>
             <span class="ml-1">{{ $flashMessage }}</span>
         </div>
@@ -115,17 +115,22 @@
                     >
                     @error('name') <p class="mt-1 text-sm text-[var(--color-danger)]">{{ $message }}</p> @enderror
                 </div>
-                <div>
-                    <label for="guest-phone" class="block text-sm font-medium">เบอร์โทรศัพท์</label>
-                    <input
-                        id="guest-phone"
-                        type="tel"
-                        wire:model="phone"
-                        class="mt-1 w-full rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-white px-3 py-2 text-base"
-                        autocomplete="tel"
-                    >
-                    @error('phone') <p class="mt-1 text-sm text-[var(--color-danger)]">{{ $message }}</p> @enderror
-                </div>
+                @if ($club->require_invite_code)
+                    <div>
+                        <label for="guest-invite-code" class="block text-sm font-medium">รหัสสมัคร (เลข 6 ตัว)</label>
+                        <input
+                            id="guest-invite-code"
+                            type="text"
+                            inputmode="numeric"
+                            pattern="[0-9]*"
+                            maxlength="6"
+                            wire:model="invite_code"
+                            class="mt-1 w-full rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-white px-3 py-2 text-base tracking-widest"
+                            autocomplete="one-time-code"
+                        >
+                        @error('invite_code') <p class="mt-1 text-sm text-[var(--color-danger)]">{{ $message }}</p> @enderror
+                    </div>
+                @endif
             </div>
             <div class="mt-5 flex flex-col gap-2 sm:flex-row-reverse">
                 <button

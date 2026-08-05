@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\SsoController;
+use App\Http\Controllers\ClubInviteCodePrintController;
 use App\Http\Controllers\ClubPrintQrController;
 use App\Http\Middleware\EnsureStaffConsoleAccess;
 use App\Livewire\Auth\Login;
@@ -12,6 +13,8 @@ use App\Livewire\Registrations\MyRegistration;
 use App\Livewire\Rounds\WaitingRoom;
 use App\Livewire\Staff\AcademicYears as StaffAcademicYears;
 use App\Livewire\Staff\AuditLogs as StaffAuditLogs;
+use App\Livewire\Staff\ClubInviteCodes as StaffClubInviteCodes;
+use App\Livewire\Staff\ClubInviteCodesIndex as StaffClubInviteCodesIndex;
 use App\Livewire\Staff\ClubMembers as StaffClubMembers;
 use App\Livewire\Staff\ClubRosterIndex as StaffClubRosterIndex;
 use App\Livewire\Staff\Dashboard as StaffDashboard;
@@ -68,6 +71,9 @@ Route::middleware(['auth', EnsureStaffConsoleAccess::class])->prefix('staff')->n
     Route::redirect('/metrics', '/staff')->name('metrics');
     Route::get('/roster', StaffClubRosterIndex::class)->name('roster');
     Route::get('/clubs/{club:slug}/members', StaffClubMembers::class)->name('club-members');
+    Route::get('/invite-codes', StaffClubInviteCodesIndex::class)->name('invite-codes');
+    Route::get('/clubs/{club:slug}/invite-codes', StaffClubInviteCodes::class)->name('club-invite-codes');
+    Route::get('/clubs/{club:slug}/invite-codes/print', ClubInviteCodePrintController::class)->name('club-invite-codes.print');
     Route::get('/students', StaffStudents::class)->name('students');
     Route::get('/audit', StaffAuditLogs::class)->name('audit');
     Route::get('/users', StaffUsers::class)->name('users');

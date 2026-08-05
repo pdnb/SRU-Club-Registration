@@ -15,6 +15,12 @@
             'visible' => $user?->canAccessOfficerTools() ?? false,
         ],
         [
+            'label' => 'จัดการรหัสสมัคร',
+            'route' => 'staff.invite-codes',
+            'route_pattern' => 'staff.invite-codes',
+            'visible' => $user?->hasPermission('clubs.manage_invite_codes') ?? false,
+        ],
+        [
             'label' => 'จัดการรอบและชมรม',
             'route' => 'staff.rounds',
             'route_pattern' => 'staff.rounds',
@@ -65,7 +71,8 @@
     @foreach ($visibleItems as $item)
         @php
             $active = request()->routeIs($item['route_pattern'] ?? $item['route'])
-                || (($item['route'] ?? '') === 'staff.roster' && request()->routeIs('staff.club-members'));
+                || (($item['route'] ?? '') === 'staff.roster' && request()->routeIs('staff.club-members'))
+                || (($item['route'] ?? '') === 'staff.invite-codes' && request()->routeIs('staff.club-invite-codes*'));
         @endphp
         <a
             href="{{ route($item['route']) }}"

@@ -20,8 +20,6 @@ class MyRegistration extends Component
 {
     public string $student_code = '';
 
-    public string $phone = '';
-
     public bool $lookedUp = false;
 
     public bool $confirmOpen = false;
@@ -37,9 +35,8 @@ class MyRegistration extends Component
         $identity = session('guest_identity');
         if (is_array($identity)) {
             $this->student_code = (string) ($identity['student_code'] ?? '');
-            $this->phone = (string) ($identity['phone'] ?? '');
 
-            if ($this->student_code !== '' && $this->phone !== '') {
+            if ($this->student_code !== '') {
                 $this->lookedUp = true;
             }
         }
@@ -49,19 +46,17 @@ class MyRegistration extends Component
     {
         $this->validate([
             'student_code' => ['required', 'string', 'max:32'],
-            'phone' => ['required', 'string', 'max:32'],
         ], [], [
             'student_code' => 'รหัสนักศึกษา',
-            'phone' => 'เบอร์โทรศัพท์',
         ]);
 
         $user = app(StudentIdentityService::class)
-            ->findByStudentCodeAndPhone($this->student_code, $this->phone);
+            ->findByStudentCode($this->student_code);
 
         if ($user === null) {
             $this->lookedUp = true;
             $this->flashCode = 'NOT_FOUND';
-            $this->flashMessage = 'ไม่พบข้อมูลที่ตรงกับรหัสนักศึกษาและเบอร์โทรศัพท์';
+            $this->flashMessage = 'ไม่พบข้อมูลที่ตรงกับรหัสนักศึกษา';
 
             return;
         }
@@ -69,7 +64,6 @@ class MyRegistration extends Component
         session([
             'guest_identity' => [
                 'student_code' => $user->student_code,
-                'phone' => $user->phone,
                 'name' => $user->name,
             ],
         ]);
@@ -84,7 +78,6 @@ class MyRegistration extends Component
         session()->forget('guest_identity');
         $this->lookedUp = false;
         $this->student_code = '';
-        $this->phone = '';
         $this->confirmOpen = false;
         $this->flashCode = null;
         $this->flashMessage = null;
@@ -168,12 +161,12 @@ class MyRegistration extends Component
 
     private function resolvedUser(): ?User
     {
-        if ($this->student_code === '' || $this->phone === '') {
+        if ($this->student_code === '') {
             return null;
         }
 
         return app(StudentIdentityService::class)
-            ->findByStudentCodeAndPhone($this->student_code, $this->phone);
+            ->findByStudentCode($this->student_code);
     }
 
     private function pendingIntentFor(User $user): ?RegistrationIntent

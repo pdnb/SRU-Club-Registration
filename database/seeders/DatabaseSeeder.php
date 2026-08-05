@@ -37,6 +37,7 @@ class DatabaseSeeder extends Seeder
             'clubs.view_members' => 'View member list for assigned clubs',
             'clubs.update_own' => 'Update profile fields for assigned clubs',
             'clubs.print_qr' => 'Open print sheet for clubs',
+            'clubs.manage_invite_codes' => 'Manage and print club invite codes',
             'waitlist.view_own_club' => 'View waitlist for assigned clubs',
             'reports.export_own_club' => 'Export members for assigned clubs',
             'clubs.manage' => 'CRUD clubs in any round',
@@ -80,6 +81,7 @@ class DatabaseSeeder extends Seeder
             'clubs.view_members',
             'clubs.update_own',
             'clubs.print_qr',
+            'clubs.manage_invite_codes',
             'waitlist.view_own_club',
             'reports.export_own_club',
         ];
@@ -117,7 +119,7 @@ class DatabaseSeeder extends Seeder
         );
 
         $round = RegistrationRound::query()->firstOrCreate(
-            ['academic_year_id' => $year->id, 'name' => 'รอบที่ 1 ปี 2569'],
+            ['academic_year_id' => $year->id, 'name' => 'ปีการศึกษา 2569'],
             [
                 'status' => 'open',
                 'waiting_room_opens_at' => now()->subHour(),
@@ -131,29 +133,29 @@ class DatabaseSeeder extends Seeder
         // Source: รายชื่อชมรม ประจำปีการศึกษา 2569 (แก้ไข)
         // capacity defaults for local seeding (not in the PDF).
         $clubs = [
-            ['slug' => 'social-engineer-trainers', 'name' => 'ชมรมเทรนเนอร์วิศวกรสังคม', 'capacity' => 40],
-            ['slug' => 'edutainment-club', 'name' => 'ชมรม Edutainment Club', 'capacity' => 40],
-            ['slug' => 'volunteer-lawyers', 'name' => 'ชมรมนักกฎหมายอาสาพัฒนาท้องถิ่น', 'capacity' => 40],
-            ['slug' => 'sru-steam', 'name' => 'ชมรมสตีม มหาวิทยาลัยราชภัฏสุราษฎร์ธานี (SRU STEAM)', 'capacity' => 40],
-            ['slug' => 'rotc', 'name' => 'ชมรมนักศึกษาวิชาทหาร', 'capacity' => 40],
-            ['slug' => 'volunteer-spirit', 'name' => 'ชมรมจิตอาสา มหาวิทยาลัยราชภัฏสุราษฎร์ธานี', 'capacity' => 40],
-            ['slug' => 'creative-community', 'name' => 'ชมรมคนสร้างสรรค์ สานฝันชุมชน', 'capacity' => 40],
-            ['slug' => 'rescue-volunteer', 'name' => 'ชมรมอาสากู้ชีพ-กู้ภัย มรส.', 'capacity' => 40],
-            ['slug' => 'volunteer-development', 'name' => 'ชมรมรวมพลคนอาสาพัฒนา', 'capacity' => 40],
-            ['slug' => 'power-volunteers', 'name' => 'ชมรมยกกำลังอาสา', 'capacity' => 40],
-            ['slug' => 'ratchaphruek-hearts', 'name' => 'ชมรมรวมใจลูกราชพฤกษ์', 'capacity' => 40],
-            ['slug' => 'sports-recreation', 'name' => 'ชมรมกีฬาและนันทนาการ', 'capacity' => 40],
-            ['slug' => 'martial-arts', 'name' => 'ชมรมศิลปะการต่อสู้', 'capacity' => 40],
-            ['slug' => 'to-be-number-one', 'name' => 'ชมรม TO BE NUMBER ONE', 'capacity' => 40],
-            ['slug' => 'peer-support-center', 'name' => 'ชมรมศูนย์เพื่อนใจ', 'capacity' => 40],
-            ['slug' => 'e-sports', 'name' => 'ชมรม E-Sports', 'capacity' => 40],
-            ['slug' => 'sru-sting-cheer', 'name' => 'ชมรม SRU Sting Cheer', 'capacity' => 40],
-            ['slug' => 'pr-sru-creator', 'name' => 'ชมรม PR SRU Creator', 'capacity' => 40],
-            ['slug' => 'buddhist-studies', 'name' => 'ชมรมพุทธศาสตร์', 'capacity' => 40],
-            ['slug' => 'muslim-relations', 'name' => 'ชมรมมุสลิมสัมพันธ์', 'capacity' => 40],
-            ['slug' => 'christian-relations', 'name' => 'ชมรมคริสเตียนสัมพันธ์', 'capacity' => 40],
-            ['slug' => 'environment-conservation', 'name' => 'ชมรมอนุรักษ์ทรัพยากรธรรมชาติและสิ่งแวดล้อม', 'capacity' => 40],
-            ['slug' => 'sru-young-startup', 'name' => 'ชมรม SRU Young Start up', 'capacity' => 40],
+            ['slug' => 'social-engineer-trainers', 'name' => 'ชมรมเทรนเนอร์วิศวกรสังคม', 'capacity' => 570],
+            ['slug' => 'edutainment-club', 'name' => 'ชมรม Edutainment Club', 'capacity' => 570],
+            ['slug' => 'volunteer-lawyers', 'name' => 'ชมรมนักกฎหมายอาสาพัฒนาท้องถิ่น', 'capacity' => 570],
+            ['slug' => 'sru-steam', 'name' => 'ชมรมสตีม มหาวิทยาลัยราชภัฏสุราษฎร์ธานี (SRU STEAM)', 'capacity' => 570],
+            ['slug' => 'rotc', 'name' => 'ชมรมนักศึกษาวิชาทหาร', 'capacity' => 570],
+            ['slug' => 'volunteer-spirit', 'name' => 'ชมรมจิตอาสา มหาวิทยาลัยราชภัฏสุราษฎร์ธานี', 'capacity' => 570],
+            ['slug' => 'creative-community', 'name' => 'ชมรมคนสร้างสรรค์ สานฝันชุมชน', 'capacity' => 570],
+            ['slug' => 'rescue-volunteer', 'name' => 'ชมรมอาสากู้ชีพ-กู้ภัย มรส.', 'capacity' => 570],
+            ['slug' => 'volunteer-development', 'name' => 'ชมรมรวมพลคนอาสาพัฒนา', 'capacity' => 570],
+            ['slug' => 'power-volunteers', 'name' => 'ชมรมยกกำลังอาสา', 'capacity' => 570],
+            ['slug' => 'ratchaphruek-hearts', 'name' => 'ชมรมรวมใจลูกราชพฤกษ์', 'capacity' => 570],
+            ['slug' => 'sports-recreation', 'name' => 'ชมรมกีฬาและนันทนาการ', 'capacity' => 570],
+            ['slug' => 'martial-arts', 'name' => 'ชมรมศิลปะการต่อสู้', 'capacity' => 570],
+            ['slug' => 'to-be-number-one', 'name' => 'ชมรม TO BE NUMBER ONE', 'capacity' => 570],
+            ['slug' => 'peer-support-center', 'name' => 'ชมรมศูนย์เพื่อนใจ', 'capacity' => 570],
+            ['slug' => 'e-sports', 'name' => 'ชมรม E-Sports', 'capacity' => 570],
+            ['slug' => 'sru-sting-cheer', 'name' => 'ชมรม SRU Sting Cheer', 'capacity' => 570],
+            ['slug' => 'pr-sru-creator', 'name' => 'ชมรม PR SRU Creator', 'capacity' => 570],
+            ['slug' => 'buddhist-studies', 'name' => 'ชมรมพุทธศาสตร์', 'capacity' => 570],
+            ['slug' => 'muslim-relations', 'name' => 'ชมรมมุสลิมสัมพันธ์', 'capacity' => 570],
+            ['slug' => 'christian-relations', 'name' => 'ชมรมคริสเตียนสัมพันธ์', 'capacity' => 570],
+            ['slug' => 'environment-conservation', 'name' => 'ชมรมอนุรักษ์ทรัพยากรธรรมชาติและสิ่งแวดล้อม', 'capacity' => 570],
+            ['slug' => 'sru-young-startup', 'name' => 'ชมรม SRU Young Start up', 'capacity' => 570],
         ];
 
         $firstClub = null;
@@ -183,14 +185,14 @@ class DatabaseSeeder extends Seeder
                 ]
             );
 
-            ClubMedia::query()->firstOrCreate(
-                ['club_id' => $club->id, 'sort_order' => 0],
-                [
-                    'type' => 'image',
-                    'url' => 'https://picsum.photos/200/300?random='.urlencode((string) ($index + 1)),
-                    'title' => 'โลโก้'.$data['name'],
-                ]
-            );
+            // ClubMedia::query()->firstOrCreate(
+            //     ['club_id' => $club->id, 'sort_order' => 0],
+            //     [
+            //         'type' => 'image',
+            //         'url' => 'https://picsum.photos/200/300?random='.urlencode((string) ($index + 1)),
+            //         'title' => 'โลโก้'.$data['name'],
+            //     ]
+            // );
 
             if ($index === 0) {
                 $firstClub = $club;
@@ -229,7 +231,7 @@ class DatabaseSeeder extends Seeder
             ['email' => 'staff@example.ac.th'],
             [
                 'name' => 'เจ้าหน้าที่ตัวอย่าง',
-                'student_code' => 'staff001',
+                'student_code' => 'staff',
                 'password' => Hash::make('password'),
                 'auth_provider' => 'student_code',
                 'is_active' => true,
@@ -241,7 +243,7 @@ class DatabaseSeeder extends Seeder
             ['email' => 'officer@example.ac.th'],
             [
                 'name' => 'นายธรรมวัตร ศรีษา',
-                'student_code' => 'officer01',
+                'student_code' => 'officer',
                 'password' => Hash::make('password'),
                 'auth_provider' => 'student_code',
                 'is_active' => true,
@@ -253,7 +255,7 @@ class DatabaseSeeder extends Seeder
             ['email' => 'admin@example.ac.th'],
             [
                 'name' => 'ผู้ดูแลระบบตัวอย่าง',
-                'student_code' => 'admin001',
+                'student_code' => 'admin',
                 'password' => Hash::make('password'),
                 'auth_provider' => 'student_code',
                 'is_active' => true,

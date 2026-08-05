@@ -14,14 +14,13 @@ class StudentIdentityService
         private readonly StudentDirectory $directory,
     ) {}
 
-    public function resolve(string $studentCode, string $name, string $phone): User
+    public function resolve(string $studentCode, string $name): User
     {
         $studentCode = trim($studentCode);
         $name = trim($name);
-        $phone = self::normalizePhone($phone);
 
-        if ($studentCode === '' || $name === '' || $phone === '') {
-            throw new DomainException('VALIDATION_FAILED', 'กรุณากรอกรหัสนักศึกษา ชื่อ-นามสกุล และเบอร์โทรศัพท์', 422);
+        if ($studentCode === '' || $name === '') {
+            throw new DomainException('VALIDATION_FAILED', 'กรุณากรอกรหัสนักศึกษาและชื่อ-นามสกุล', 422);
         }
 
         $record = $this->directory->findByStudentCode($studentCode);
@@ -34,14 +33,13 @@ class StudentIdentityService
             throw new DomainException('STUDENT_NOT_ELIGIBLE', 'สถานะนักศึกษาไม่สามารถสมัครได้', 403);
         }
 
-        return DB::transaction(function () use ($record, $name, $phone) {
+        return DB::transaction(function () use ($record, $name) {
             $user = User::query()->where('student_code', $record->studentCode)->first();
 
             if ($user === null) {
                 $user = User::query()->create([
                     'name' => $name,
                     'student_code' => $record->studentCode,
-                    'phone' => $phone,
                     'password' => null,
                     'auth_provider' => 'student_code',
                     'is_active' => true,
@@ -49,7 +47,6 @@ class StudentIdentityService
             } else {
                 $user->forceFill([
                     'name' => $name,
-                    'phone' => $phone,
                     'is_active' => true,
                 ])->save();
             }
@@ -76,26 +73,17 @@ class StudentIdentityService
         });
     }
 
-    public function findByStudentCodeAndPhone(string $studentCode, string $phone): ?User
+    public function findByStudentCode(string $studentCode): ?User
     {
         $studentCode = trim($studentCode);
-        $phone = self::normalizePhone($phone);
 
-        if ($studentCode === '' || $phone === '') {
+        if ($studentCode === '') {
             return null;
         }
 
-        $user = User::query()
+        return User::query()
             ->where('student_code', $studentCode)
-            ->where('phone', $phone)
             ->with('studentProfile')
             ->first();
-
-        return $user;
-    }
-
-    public static function normalizePhone(string $phone): string
-    {
-        return preg_replace('/\D+/', '', $phone) ?? '';
     }
 }

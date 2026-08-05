@@ -1,6 +1,6 @@
 <div>
     <h1 class="text-2xl font-semibold md:text-3xl">การสมัครชมรมของฉัน</h1>
-    <p class="mt-2 text-sm text-[var(--color-text-muted)]">ค้นหาด้วยรหัสนักศึกษาและเบอร์โทรศัพท์ที่ใช้ตอนสมัคร</p>
+    <p class="mt-2 text-sm text-[var(--color-text-muted)]">ค้นหาด้วยรหัสนักศึกษาที่ใช้ตอนสมัคร</p>
 
     @if ($flashMessage)
         <div class="banner {{ in_array($flashCode ?? '', ['CANCELLED', 'CONFIRMED', 'PROMOTED'], true) ? 'banner-info' : 'banner-danger' }} mt-4" role="alert">
@@ -22,22 +22,11 @@
                 >
                 @error('student_code') <p class="mt-1 text-sm text-[var(--color-danger)]">{{ $message }}</p> @enderror
             </div>
-            <div>
-                <label for="lookup-phone" class="block text-sm font-medium">เบอร์โทรศัพท์</label>
-                <input
-                    id="lookup-phone"
-                    type="tel"
-                    wire:model="phone"
-                    class="mt-1 w-full rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-white px-3 py-2 text-base"
-                    autocomplete="tel"
-                >
-                @error('phone') <p class="mt-1 text-sm text-[var(--color-danger)]">{{ $message }}</p> @enderror
-            </div>
             <button type="submit" class="btn-primary w-full sm:w-auto">ค้นหา</button>
         </form>
     @else
         <div class="mt-4 flex flex-wrap items-center gap-3 text-sm text-[var(--color-text-muted)]">
-            <span>รหัส {{ $student_code }} · เบอร์ {{ $phone }}</span>
+            <span>รหัส {{ $student_code }}</span>
             <button type="button" class="font-medium text-[var(--color-cta)]" wire:click="clearLookup">ค้นหาใหม่</button>
         </div>
 

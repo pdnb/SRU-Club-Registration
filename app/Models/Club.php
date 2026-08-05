@@ -21,6 +21,7 @@ class Club extends Model
         'is_open',
         'allow_cancel',
         'allow_waitlist',
+        'require_invite_code',
         'sort_order',
     ];
 
@@ -31,6 +32,7 @@ class Club extends Model
             'is_open' => 'boolean',
             'allow_cancel' => 'boolean',
             'allow_waitlist' => 'boolean',
+            'require_invite_code' => 'boolean',
         ];
     }
 
@@ -67,6 +69,11 @@ class Club extends Model
     public function waitlistEntries(): HasMany
     {
         return $this->hasMany(WaitlistEntry::class);
+    }
+
+    public function inviteCodes(): HasMany
+    {
+        return $this->hasMany(ClubInviteCode::class);
     }
 
     public function remainingSeats(): int

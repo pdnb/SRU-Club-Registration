@@ -44,7 +44,6 @@ class GuestRegistrationTest extends TestCase
             ->call('openConfirm', 'register')
             ->set('student_code', '65010001')
             ->set('name', 'สมชาย ใจดี')
-            ->set('phone', '081-234-5678')
             ->call('confirm')
             ->assertHasNoErrors()
             ->assertRedirect(route('my-registration'));
@@ -52,7 +51,7 @@ class GuestRegistrationTest extends TestCase
         $user = User::query()->where('student_code', '65010001')->first();
         $this->assertNotNull($user);
         $this->assertSame('สมชาย ใจดี', $user->name);
-        $this->assertSame('0812345678', $user->phone);
+        $this->assertNull($user->phone);
         $this->assertGuest();
 
         $this->assertDatabaseHas('registrations', [
@@ -70,7 +69,6 @@ class GuestRegistrationTest extends TestCase
             ->call('openConfirm', 'waitlist')
             ->set('student_code', '65010001')
             ->set('name', 'สมชาย ใจดี')
-            ->set('phone', '0812345678')
             ->call('confirm')
             ->assertRedirect(route('my-registration'));
 
@@ -91,7 +89,6 @@ class GuestRegistrationTest extends TestCase
             ->call('openConfirm', 'register')
             ->set('student_code', '99999999')
             ->set('name', 'Unknown')
-            ->set('phone', '0812345678')
             ->call('confirm')
             ->assertSet('flashCode', 'STUDENT_NOT_FOUND')
             ->assertNoRedirect();

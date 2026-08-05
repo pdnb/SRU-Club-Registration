@@ -31,12 +31,11 @@ class StudentIdentityServiceTest extends TestCase
         $user = app(StudentIdentityService::class)->resolve(
             studentCode: '65010001',
             name: 'Form Name',
-            phone: '081-234-5678',
         );
 
         $this->assertSame('65010001', $user->student_code);
         $this->assertSame('Form Name', $user->name);
-        $this->assertSame('0812345678', $user->phone);
+        $this->assertNull($user->phone);
         $this->assertNull($user->password);
         $this->assertTrue($user->isEligibleStudent());
         $this->assertSame('ENG', $user->studentProfile->faculty_code);
@@ -49,7 +48,7 @@ class StudentIdentityServiceTest extends TestCase
         $this->app->instance(StudentDirectory::class, new FakeStudentDirectory([]));
 
         try {
-            app(StudentIdentityService::class)->resolve('99999999', 'A', '0812345678');
+            app(StudentIdentityService::class)->resolve('99999999', 'A');
             $this->fail('Expected DomainException');
         } catch (DomainException $e) {
             $this->assertSame('STUDENT_NOT_FOUND', $e->errorCode);
@@ -63,7 +62,7 @@ class StudentIdentityServiceTest extends TestCase
         ]));
 
         try {
-            app(StudentIdentityService::class)->resolve('65010002', 'A', '0812345678');
+            app(StudentIdentityService::class)->resolve('65010002', 'A');
             $this->fail('Expected DomainException');
         } catch (DomainException $e) {
             $this->assertSame('STUDENT_NOT_ELIGIBLE', $e->errorCode);
@@ -77,12 +76,27 @@ class StudentIdentityServiceTest extends TestCase
         ]);
         $this->app->instance(StudentDirectory::class, $directory);
 
-        $first = app(StudentIdentityService::class)->resolve('65010001', 'Old', '0811111111');
-        $second = app(StudentIdentityService::class)->resolve('65010001', 'New', '0822222222');
+        $first = app(StudentIdentityService::class)->resolve('65010001', 'Old');
+        $second = app(StudentIdentityService::class)->resolve('65010001', 'New');
 
         $this->assertSame($first->id, $second->id);
         $this->assertSame('New', $second->name);
-        $this->assertSame('0822222222', $second->phone);
         $this->assertSame(1, \App\Models\User::query()->count());
+    }
+
+    public function test_find_by_student_code(): void
+    {
+        $directory = new FakeStudentDirectory([
+            new StudentRecord(studentCode: '65010001', eligible: true),
+        ]);
+        $this->app->instance(StudentDirectory::class, $directory);
+
+        app(StudentIdentityService::class)->resolve('65010001', 'สมชาย');
+
+        $found = app(StudentIdentityService::class)->findByStudentCode('65010001');
+        $this->assertNotNull($found);
+        $this->assertSame('สมชาย', $found->name);
+
+        $this->assertNull(app(StudentIdentityService::class)->findByStudentCode('99999999'));
     }
 }

@@ -19,7 +19,8 @@ class ClubPrintQrController extends Controller
         $club->load(['media', 'round']);
 
         $deepLink = route('clubs.show', $club, absolute: true);
-        $logo = $club->media->firstWhere('type', 'image') ?? $club->media->first();
+        // $logo = $club->media->firstWhere('type', 'image') ?? $club->media->first();
+        $logo = null;
 
         return view('clubs.print-qr', [
             'club' => $club,

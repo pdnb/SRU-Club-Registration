@@ -11,7 +11,7 @@ High-concurrency student club registration for one university, targeting **15,00
 
 | Actor | Description |
 |-------|-------------|
-| Student | Guest identity via student code (StudentDirectory) + name + phone; no password login. May browse and register without a staff session. |
+| Student | Guest identity via student code (StudentDirectory) + name; no password login. May browse and register without a staff session. |
 | Club Officer | Club staff; university SSO (local password emergency/dev); limited admin on assigned clubs (including QR print) |
 | Staff | Student affairs operators; SSO; manage rounds, clubs, reports; may print QR for any club |
 | Admin | Full RBAC and system configuration; SSO; assigns roles at `/staff/users` |
@@ -28,7 +28,7 @@ Identity for students (guest upsert) and authenticated staff/officers.
 | `id` | ULID / bigint PK |
 | `email` | Unique when present |
 | `student_code` | Unique; directory key for students; local-login key for staff/officers when enabled |
-| `phone` | Normalized digits; required for guest status lookup / cancel |
+| `phone` | Optional legacy field; no longer collected or required for guest lookup / cancel |
 | `auth_provider` | `sso` \| `student_code` \| `local` |
 | `external_subject` | IdP subject when `auth_provider = sso` |
 | `name` | Display name (from guest form for students; from IdP for SSO) |
@@ -95,7 +95,7 @@ Booth / poster flow: staff or club officer prints one sheet per club; students s
 | Print sheet (v1) | One club per page: large QR, club `name`, optional logo (first `club_media` image by `sort_order`, else omit) |
 | Who prints | `staff` / `admin` (any club); `club_officer` only for clubs in `club_user` — permission `clubs.print_qr` |
 | Delivery | Server-rendered print view / browser print (`@media print`) |
-| Public deep link | Club detail reachable without staff login; guest register / waitlist via identity form (code + name + phone) subject to eligibility + round/club open rules |
+| Public deep link | Club detail reachable without staff login; guest register / waitlist via identity form (code + name) subject to eligibility + round/club open rules |
 | Public visibility | Soft-deleted clubs hidden. Rounds in `draft` or `cancelled` not shown to anonymous visitors |
 
 **Out of scope (v1):** attendance / check-in QR, custom QR payloads, print-all-clubs-in-round, server PDF/PNG batch export.
@@ -241,7 +241,7 @@ failed → dead
 6. **Idempotency:** Register / waitlist / cancel with the same `Idempotency-Key` + user returns the original outcome.
 7. **Cancel policy:** Cancel allowed only if round `allow_cancel` and club `allow_cancel` and round still `open` (unless admin override).
 8. **Waitlist opt-in:** Joining waitlist requires `clubs.allow_waitlist = true` and club at capacity (or race that lost the seat).
-9. **Guest register is public form, not staff auth:** Anonymous visitors may open club detail and submit register/waitlist/cancel with student code + name + phone (directory + eligibility + round/club rules). Staff console remains SSO/RBAC-gated.
+9. **Guest register is public form, not staff auth:** Anonymous visitors may open club detail and submit register/waitlist/cancel with student code + name (directory + eligibility + round/club rules). Staff console remains SSO/RBAC-gated.
 10. **QR is a deep link only:** Printed QR encodes the club detail URL; it does not encode check-in tokens or registration credentials.
 
 ## Derived / Cached Views (not tables)
@@ -250,7 +250,7 @@ failed → dead
 |-----|--------|--------------|
 | Club list cards | clubs + quotas + round | short TTL or invalidate on mutate |
 | `remaining` seats | `capacity - registered_count` | Redis; push via WebSocket to Echo clients; Wall/guest poll |
-| Guest identity snapshot | session `guest_identity` (code + phone) | request/session only |
+| Guest identity snapshot | session `guest_identity` (code + name) | request/session only |
 
 ## Cross-references
 

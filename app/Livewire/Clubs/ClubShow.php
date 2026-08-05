@@ -29,7 +29,7 @@ class ClubShow extends Component
 
     public string $name = '';
 
-    public string $phone = '';
+    public string $invite_code = '';
 
     public ?string $flashCode = null;
 
@@ -52,7 +52,6 @@ class ClubShow extends Component
         $identity = session('guest_identity');
         if (is_array($identity)) {
             $this->student_code = (string) ($identity['student_code'] ?? '');
-            $this->phone = (string) ($identity['phone'] ?? '');
             $this->name = (string) ($identity['name'] ?? '');
         }
     }
@@ -83,6 +82,7 @@ class ClubShow extends Component
         $this->confirmOpen = true;
         $this->flashCode = null;
         $this->flashMessage = null;
+        $this->invite_code = '';
         $this->resetValidation();
     }
 
@@ -94,19 +94,30 @@ class ClubShow extends Component
 
     public function confirm(GuestRegistrationService $guest, StudentIdentityService $identity): void
     {
-        $this->validate([
+        $rules = [
             'student_code' => ['required', 'string', 'max:32'],
             'name' => ['required', 'string', 'max:255'],
-            'phone' => ['required', 'string', 'max:32'],
-        ], [], [
+        ];
+
+        if ($this->club->require_invite_code) {
+            $rules['invite_code'] = ['required', 'digits:6'];
+        }
+
+        $this->validate($rules, [], [
             'student_code' => 'รหัสนักศึกษา',
             'name' => 'ชื่อ-นามสกุล',
-            'phone' => 'เบอร์โทรศัพท์',
+            'invite_code' => 'รหัสสมัคร',
         ]);
 
         try {
-            $user = $identity->resolve($this->student_code, $this->name, $this->phone);
-            $result = $guest->submit($user, $this->club, $this->pendingAction, $this->idempotencyKey);
+            $user = $identity->resolve($this->student_code, $this->name);
+            $result = $guest->submit(
+                $user,
+                $this->club,
+                $this->pendingAction,
+                $this->idempotencyKey,
+                $this->club->require_invite_code ? $this->invite_code : null,
+            );
 
             $this->rememberGuestIdentity($user);
             $this->confirmOpen = false;
@@ -179,13 +190,12 @@ class ClubShow extends Component
         }
 
         $code = (string) ($identity['student_code'] ?? '');
-        $phone = (string) ($identity['phone'] ?? '');
 
-        if ($code === '' || $phone === '') {
+        if ($code === '') {
             return null;
         }
 
-        return app(StudentIdentityService::class)->findByStudentCodeAndPhone($code, $phone);
+        return app(StudentIdentityService::class)->findByStudentCode($code);
     }
 
     private function rememberGuestIdentity(User $user): void
@@ -193,7 +203,6 @@ class ClubShow extends Component
         session([
             'guest_identity' => [
                 'student_code' => $user->student_code,
-                'phone' => $user->phone,
                 'name' => $user->name,
             ],
         ]);

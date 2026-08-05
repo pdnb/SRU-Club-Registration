@@ -27,7 +27,7 @@ Schema and domain contract for a high-concurrency university club registration s
 |-------|--------|
 | Deliverable | Database schema + concurrency/RBAC/realtime docs (no public REST/OpenAPI) |
 | UI | Same-domain Livewire (server actions / form posts) |
-| Student auth | Guest: student code via StudentDirectory + name + phone (no password login) |
+| Student auth | Guest: student code via StudentDirectory + name (no password login) |
 | Staff auth | OIDC SSO primary for staff / officers / admin; local password emergency/dev |
 | Target stack | Laravel 13, MySQL 8, Redis, Horizon, Reverb |
 | Seat rule | 1 active registration (`confirmed` or `waitlisted`) per student per round |

@@ -16,7 +16,7 @@ Related: [`domain-model.md`](domain-model.md), [`schema.sql`](schema.sql).
 
 ```
 Client
-  → Guest identity (StudentDirectory + name + phone)
+  → Guest identity (StudentDirectory + name)
     → Optional background virtual queue (ticket + registration_intent)
       → Admit job → ProcessRegistrationIntentsJob
     → Rate limit + Idempotency

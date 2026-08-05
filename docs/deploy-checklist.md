@@ -155,7 +155,7 @@ php artisan up
 
 - [ ] `GET /clubs` loads
 - [ ] Club detail `GET /clubs/{slug}` loads without login
-- [ ] Guest register with valid student code + name + phone
+- [ ] Guest register with valid student code + name
 - [ ] Duplicate register → `ALREADY_REGISTERED` (no double seat)
 - [ ] Waitlist when full (if applicable)
 - [ ] Cancel own registration (if window allows)

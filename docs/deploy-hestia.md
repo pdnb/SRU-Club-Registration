@@ -313,7 +313,7 @@ php artisan horizon:status
 ### Smoke (ทันทีหลังขึ้น)
 
 - [ ] `GET /clubs` และ `GET /clubs/{slug}` โหลดได้โดยไม่ login
-- [ ] Guest สมัครด้วยรหัส + ชื่อ + เบอร์
+- [ ] Guest สมัครด้วยรหัส + ชื่อ
 - [ ] สมัครซ้ำ → `ALREADY_REGISTERED`
 - [ ] `/wall` แสดงที่นั่ง (poll)
 - [ ] Staff SSO login; pending ถ้ายังไม่มี role; `/horizon` เฉพาะผู้มีสิทธิ์

@@ -56,7 +56,7 @@ erDiagram
 | `virtual_queue_tickets` | `(user_id, round_id, status)` | Admission check |
 | `registration_intents` | `(user_id, registration_round_id, status)` | Background fulfill after admit |
 | `registration_intents` | `(registration_round_id, status)` | Admit worker scan |
-| `users` | `(phone)` | Guest status lookup |
+| `users` | `(student_code)` | Guest status lookup |
 | `clubs` | `(registration_round_id, name)` | Browse / sort |
 
 ### Admin / reporting

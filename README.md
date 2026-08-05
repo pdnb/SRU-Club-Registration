@@ -2,7 +2,7 @@
 
 Laravel Livewire app for high-concurrency university club registration (target ~15,000 concurrent users at open).
 
-Students register as guests (student code + name + phone — no password). Staff, officers, and admins sign in with university OIDC SSO; local password login is emergency/dev only.
+Students register as guests (student code + name — no password). Staff, officers, and admins sign in with university OIDC SSO; local password login is emergency/dev only.
 
 ## Stack
 
@@ -37,13 +37,13 @@ Requires `AUTH_LOCAL_LOGIN_ENABLED=true` (default in `.env.example`). Sign in at
 | Officer | `officer01` | `password` |
 | Admin | `admin001` | `password` |
 
-Seeded student `65010001` has no password — use guest registration on a club page (code + name + phone). Fake StudentDirectory accepts seeded codes in local/testing.
+Seeded student `65010001` has no password — use guest registration on a club page (code + name). Fake StudentDirectory accepts seeded codes in local/testing.
 
 ## Auth model
 
 | Who | How |
 |-----|-----|
-| Students | Guest: student code (via StudentDirectory) + full name + phone on club detail / my-registration |
+| Students | Guest: student code (via StudentDirectory) + full name on club detail / my-registration |
 | Staff / officer / admin | OIDC SSO primary (`/auth/sso/redirect` → callback) |
 | New SSO user without role | `/auth/pending` until an admin assigns a role at `/staff/users` |
 | Emergency / local | Password form on `/login` when `AUTH_LOCAL_LOGIN_ENABLED=true` |
@@ -57,7 +57,7 @@ Virtual queue runs in the background — after admit, intents auto-register. The
 | `/clubs` | Browse clubs |
 | `/clubs/{slug}` | Public club detail + guest register / waitlist |
 | `/clubs/{slug}/print-qr` | QR print sheet (staff session) |
-| `/my-registration` | Guest status lookup + cancel (code + phone) |
+| `/my-registration` | Guest status lookup + cancel (student code) |
 | `/wall` | Public Wall TV seat dashboard |
 | `/login` | Staff login (SSO + optional local password) |
 | `/auth/sso/redirect` | Start OIDC SSO |
