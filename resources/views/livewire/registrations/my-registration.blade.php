@@ -9,12 +9,6 @@
         </div>
     @endif
 
-    @if ($jsonFallbackEnabled ?? false)
-        <div class="banner banner-warning mt-4" role="status">
-            กำลังใช้รายชื่อนักศึกษาสำรอง (SIS ไม่พร้อม) — ตรวจสอบได้เฉพาะรหัสที่มีในไฟล์ที่อัปโหลด
-        </div>
-    @endif
-
     @if (! $lookedUp)
         <form wire:submit="lookup" class="mt-6 max-w-full space-y-4">
             <div>
