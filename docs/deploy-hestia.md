@@ -336,14 +336,21 @@ php artisan horizon:status
 
 ## ข้อควรระวังบน Hestia
 
-1. อย่าใช้ `STUDENT_DIRECTORY_DRIVER=fake` ใน production
+1. อย่าใช้ `STUDENT_DIRECTORY_DRIVER=fake` ใน production — วัน open day ถ้า SIS พัง ให้ใช้ `/staff/system/student-directory` (อัปโหลด JSON + เปิด fallback) แทน
 2. อย่าเปิด `APP_DEBUG=true` หรือ `AUTH_LOCAL_LOGIN_ENABLED=true` ใน production (ยกเว้น emergency สั้น ๆ)
 3. Document root ผิด = 404 / ไม่เจอ assets / เห็น listing
 4. ไม่มี Horizon + Reverb + Cron = queue / staff Echo / virtual queue ใช้ไม่ได้ (Wall TV ใช้ poll ไม่พึ่ง Reverb)
-5. `storage/` และ `bootstrap/cache` ต้องเขียนได้โดย PHP-FPM user
+5. `storage/` และ `bootstrap/cache` ต้องเขียนได้โดย PHP-FPM user (รวม `storage/app/private/student-directory/` สำหรับไฟล์ JSON สำรอง)
 6. ถ้า build บนเครื่องอื่น ต้องมี `public/build` ขึ้นเซิร์ฟเวอร์ด้วย หรือ build บนเซิร์ฟเวอร์
 7. Secrets ไม่อยู่ใน git / CI logs; `.env` สิทธิ์จำกัด; ตั้ง `OIDC_*` ให้ callback ตรง IdP
 8. Admin คนแรก: SSO เข้า pending → ใช้ emergency local หรือ seed ชั่วคราวเพื่อ assign role แล้วปิด local login
+
+### Open-day JSON fallback (สรุป)
+
+1. เตรียมไฟล์ JSON รายชื่อล่วงหน้า
+2. Admin (`system.manage`) อัปโหลดที่ `/staff/system/student-directory` แล้วกดเปิด fallback
+3. ระบบลอง HTTP ก่อน — เมื่อ SIS ไม่พร้อมจึงอ่าน JSON; รหัสนอกไฟล์ = ไม่พบ
+4. หลัง SIS กลับมา ปิด fallback ทันที
 
 ---
 

@@ -51,10 +51,12 @@ return [
 
     'student_directory' => [
         // Drivers: fake | http | loadtest (LT###### pattern; staging only — blocked in production)
+        // JSON backup is not a driver — ops upload + switch via staff UI (FallbackJsonStudentDirectory).
         'driver' => env('STUDENT_DIRECTORY_DRIVER', 'fake'),
         'base_url' => env('STUDENT_DIRECTORY_BASE_URL'),
         'token' => env('STUDENT_DIRECTORY_TOKEN'),
         'timeout' => env('STUDENT_DIRECTORY_TIMEOUT', 3),
+        'json_relative_path' => 'student-directory/students.json',
         'fake_students' => [
             [
                 'student_code' => '65010001',

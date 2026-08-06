@@ -11,6 +11,7 @@ Schema and domain contract for a high-concurrency university club registration s
 | Migrations from schema + seeders (RBAC, demo users) | Done |
 | Guest student register / waitlist / cancel (no password) | Done |
 | StudentDirectory (Fake + Http) + registration intents | Done |
+| Student Directory resilience (cache / circuit / stale / JSON fallback) | Specced + JSON fallback implemented — see intent + spec + `tasks/` |
 | Background virtual queue → auto-register after admit | Done |
 | Staff rounds/clubs/quotas/years | Done |
 | Officer roster, members, waitlist, Excel export, officer assign | Done |
@@ -42,6 +43,9 @@ Schema and domain contract for a high-concurrency university club registration s
 |------|---------|
 | [intent/guest-club-registration.md](intent/guest-club-registration.md) | Confirmed product intent (guest registration) |
 | [specs/guest-club-registration.md](specs/guest-club-registration.md) | Feature spec |
+| [intent/student-directory-resilience.md](intent/student-directory-resilience.md) | Confirmed product intent (SIS outage resilience) |
+| [intent/student-directory-json-fallback.md](intent/student-directory-json-fallback.md) | Confirmed intent: admin JSON upload + fallback switch |
+| [specs/student-directory-resilience.md](specs/student-directory-resilience.md) | Cache, circuit, stale DB, ops-gated JSON fallback |
 | [intent/staff-sso-login.md](intent/staff-sso-login.md) | Confirmed product intent (staff SSO) |
 | [specs/staff-sso-login.md](specs/staff-sso-login.md) | Staff OIDC SSO feature spec |
 | [intent/wall-tv-dashboard.md](intent/wall-tv-dashboard.md) | Confirmed product intent (Wall TV dashboard) |
@@ -64,7 +68,7 @@ Schema and domain contract for a high-concurrency university club registration s
 3. Use **concurrency** before changing any write path.
 4. Authorize Livewire actions with **rbac** (staff); guest mutations use StudentDirectory + identity form, not student login.
 5. Wire live seat counts with **websocket-events** (authenticated Echo); Wall TV uses polling — see wall spec.
-6. Feature intent → spec before changing guest registration, staff SSO, or Wall TV.
+6. Feature intent → spec before changing guest registration, staff SSO, Wall TV, or Student Directory resilience.
 
 ## Domain error codes (common)
 
@@ -75,6 +79,7 @@ Schema and domain contract for a high-concurrency university club registration s
 | `ROUND_NOT_OPEN` | 403 | Outside registration window / wrong status |
 | `NOT_ELIGIBLE` | 403 | Student profile not eligible |
 | `STUDENT_NOT_FOUND` | 404 | StudentDirectory miss |
+| `STUDENT_DIRECTORY_UNAVAILABLE` | 503 | SIS down and cache/stale/JSON fallback exhausted |
 | `IDEMPOTENCY_KEY_REUSE` | 409 | Same key, different body hash |
 | `QUEUE_REQUIRED` / `QUEUE_TICKET_INVALID` | 403 | Virtual queue gate |
 | `CANCEL_NOT_ALLOWED` | 403 | Policy or window blocks cancel |

@@ -19,6 +19,7 @@ use App\Livewire\Staff\ClubMembers as StaffClubMembers;
 use App\Livewire\Staff\ClubRosterIndex as StaffClubRosterIndex;
 use App\Livewire\Staff\Dashboard as StaffDashboard;
 use App\Livewire\Staff\Rounds as StaffRounds;
+use App\Livewire\Staff\StudentDirectorySettings as StaffStudentDirectorySettings;
 use App\Livewire\Staff\Students as StaffStudents;
 use App\Livewire\Staff\Users as StaffUsers;
 use Illuminate\Support\Facades\Auth;
@@ -77,4 +78,5 @@ Route::middleware(['auth', EnsureStaffConsoleAccess::class])->prefix('staff')->n
     Route::get('/students', StaffStudents::class)->name('students');
     Route::get('/audit', StaffAuditLogs::class)->name('audit');
     Route::get('/users', StaffUsers::class)->name('users');
+    Route::get('/system/student-directory', StaffStudentDirectorySettings::class)->name('system.student-directory');
 });

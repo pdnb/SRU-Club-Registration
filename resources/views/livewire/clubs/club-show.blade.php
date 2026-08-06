@@ -36,9 +36,15 @@
     </div>
 
     @if ($flashMessage)
-        <div class="banner {{ str_contains($flashCode ?? '', 'FULL') || str_contains($flashCode ?? '', 'ERROR') || str_contains($flashCode ?? '', 'NOT_') || str_contains($flashCode ?? '', 'ALREADY') || str_contains($flashCode ?? '', 'RATE') || str_contains($flashCode ?? '', 'LOCK') || str_contains($flashCode ?? '', 'CANCEL') || str_contains($flashCode ?? '', 'IDEMPOTENCY') || str_contains($flashCode ?? '', 'QUEUE') || str_contains($flashCode ?? '', 'ROUND') || str_contains($flashCode ?? '', 'INVITE') ? 'banner-danger' : 'banner-info' }} mt-4" role="alert">
+        <div class="banner {{ str_contains($flashCode ?? '', 'FULL') || str_contains($flashCode ?? '', 'ERROR') || str_contains($flashCode ?? '', 'NOT_') || str_contains($flashCode ?? '', 'ALREADY') || str_contains($flashCode ?? '', 'RATE') || str_contains($flashCode ?? '', 'LOCK') || str_contains($flashCode ?? '', 'CANCEL') || str_contains($flashCode ?? '', 'IDEMPOTENCY') || str_contains($flashCode ?? '', 'QUEUE') || str_contains($flashCode ?? '', 'ROUND') || str_contains($flashCode ?? '', 'INVITE') || str_contains($flashCode ?? '', 'UNAVAILABLE') || str_contains($flashCode ?? '', 'STUDENT') ? 'banner-danger' : 'banner-info' }} mt-4" role="alert">
             <strong class="font-semibold">{{ $flashCode }}</strong>
             <span class="ml-1">{{ $flashMessage }}</span>
+        </div>
+    @endif
+
+    @if ($jsonFallbackEnabled ?? false)
+        <div class="banner banner-warning mt-4" role="status">
+            กำลังใช้รายชื่อนักศึกษาสำรอง (SIS ไม่พร้อม) — ตรวจสอบได้เฉพาะรหัสที่มีในไฟล์ที่อัปโหลด
         </div>
     @endif
 

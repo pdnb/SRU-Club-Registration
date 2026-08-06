@@ -8,6 +8,7 @@ use App\Models\Registration;
 use App\Models\User;
 use App\Services\Registration\GuestRegistrationService;
 use App\Services\Registration\VirtualQueueService;
+use App\Services\Students\StudentDirectoryJsonFallback;
 use App\Services\Students\StudentIdentityService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
@@ -175,6 +176,7 @@ class ClubShow extends Component
             'cta' => $cta,
             'roundOpen' => $roundOpen,
             'canPrintQr' => $canPrintQr,
+            'jsonFallbackEnabled' => app(StudentDirectoryJsonFallback::class)->isEnabled(),
         ])->title($this->club->name);
     }
 

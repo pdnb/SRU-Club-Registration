@@ -6,8 +6,10 @@ use App\Auth\OidcSocialiteProvider;
 use App\Contracts\StudentDirectory;
 use App\Models\User;
 use App\Services\Students\FakeStudentDirectory;
+use App\Services\Students\FallbackJsonStudentDirectory;
 use App\Services\Students\HttpStudentDirectory;
 use App\Services\Students\LoadTestStudentDirectory;
+use App\Services\Students\StudentDirectoryJsonFallback;
 use App\Services\Students\StudentRecord;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
@@ -22,7 +24,10 @@ class AppServiceProvider extends ServiceProvider
             $driver = config('services.student_directory.driver', 'fake');
 
             if ($driver === 'http') {
-                return $app->make(HttpStudentDirectory::class);
+                return new FallbackJsonStudentDirectory(
+                    $app->make(HttpStudentDirectory::class),
+                    $app->make(StudentDirectoryJsonFallback::class),
+                );
             }
 
             if ($driver === 'loadtest') {
