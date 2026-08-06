@@ -12,7 +12,10 @@
     @if (! $lookedUp)
         <form wire:submit="lookup" class="mt-6 max-w-full space-y-4">
             <div>
-                <label for="lookup-student-code" class="block text-sm font-medium">รหัสนักศึกษา</label>
+                <label for="lookup-student-code" class="inline-flex items-center gap-1.5 text-sm font-medium">
+                    <x-icon name="student-code" />
+                    รหัสนักศึกษา
+                </label>
                 <input
                     id="lookup-student-code"
                     type="text"
@@ -22,7 +25,10 @@
                 >
                 @error('student_code') <p class="mt-1 text-sm text-[var(--color-danger)]">{{ $message }}</p> @enderror
             </div>
-            <button type="submit" class="btn-primary w-full sm:w-auto">ค้นหา</button>
+            <button type="submit" class="btn-primary inline-flex w-full items-center justify-center gap-2 sm:w-auto">
+                <x-icon name="search" />
+                ค้นหา
+            </button>
         </form>
     @else
         <div class="mt-4 flex flex-wrap items-center gap-3 text-sm text-[var(--color-text-muted)]">
@@ -38,7 +44,13 @@
 
             <div class="mt-6">
                 <p class="text-sm font-medium uppercase tracking-wide text-[var(--color-text-muted)]">สถานะ</p>
-                <p class="mt-1 text-2xl font-semibold {{ $statusColor }}">{{ $statusLabel }}</p>
+                <p class="mt-1 inline-flex items-center gap-2 text-2xl font-semibold {{ $statusColor }}">
+                    <x-icon
+                        name="{{ $registration->status === 'confirmed' ? 'status-confirmed' : 'status-waitlist' }}"
+                        class="h-6 w-6 shrink-0"
+                    />
+                    {{ $statusLabel }}
+                </p>
             </div>
 
             <div class="mt-6 space-y-2">
@@ -56,7 +68,8 @@
 
             @if ($canCancel)
                 <div class="sticky-cta md:static md:mt-10 md:border-0 md:bg-transparent md:p-0 md:shadow-none">
-                    <button type="button" class="btn-danger w-full md:w-auto" wire:click="openCancel">
+                    <button type="button" class="btn-danger inline-flex w-full items-center justify-center gap-2 md:w-auto" wire:click="openCancel">
+                        <x-icon name="x-mark" />
                         ยกเลิกการสมัคร
                     </button>
                 </div>
@@ -66,7 +79,10 @@
         @elseif ($intent)
             <div class="mt-6">
                 <p class="text-sm font-medium uppercase tracking-wide text-[var(--color-text-muted)]">สถานะ</p>
-                <p class="mt-1 text-2xl font-semibold text-[var(--color-warning)]">อยู่ในคิว</p>
+                <p class="mt-1 inline-flex items-center gap-2 text-2xl font-semibold text-[var(--color-warning)]">
+                    <x-icon name="status-queued" class="h-6 w-6 shrink-0" />
+                    อยู่ในคิว
+                </p>
             </div>
             <div class="mt-6 space-y-2">
                 <p class="text-xl font-semibold">{{ $intent->club->name }}</p>
@@ -76,7 +92,8 @@
             </div>
             @if ($canCancel)
                 <div class="sticky-cta md:static md:mt-10 md:border-0 md:bg-transparent md:p-0 md:shadow-none">
-                    <button type="button" class="btn-danger w-full md:w-auto" wire:click="openCancel">
+                    <button type="button" class="btn-danger inline-flex w-full items-center justify-center gap-2 md:w-auto" wire:click="openCancel">
+                        <x-icon name="x-mark" />
                         ยกเลิกคิวสมัคร
                     </button>
                 </div>
@@ -108,14 +125,20 @@
             <div class="mt-5 flex flex-col gap-2 sm:flex-row-reverse">
                 <button
                     type="button"
-                    class="btn-danger w-full sm:w-auto"
+                    class="btn-danger inline-flex w-full items-center justify-center gap-2 sm:w-auto"
                     wire:click="cancel"
                     wire:loading.attr="disabled"
                 >
-                    <span wire:loading.remove wire:target="cancel">ยืนยันการยกเลิก</span>
+                    <span wire:loading.remove wire:target="cancel" class="inline-flex items-center gap-2">
+                        <x-icon name="x-mark" />
+                        ยืนยันการยกเลิก
+                    </span>
                     <span wire:loading wire:target="cancel">กำลังยกเลิก…</span>
                 </button>
-                <button type="button" class="btn-secondary w-full sm:w-auto" wire:click="closeCancel">เก็บไว้</button>
+                <button type="button" class="btn-secondary inline-flex w-full items-center justify-center gap-2 sm:w-auto" wire:click="closeCancel">
+                    <x-icon name="check" />
+                    เก็บไว้
+                </button>
             </div>
         </div>
     @endif

@@ -94,7 +94,10 @@
             </p>
             <div class="mt-4 space-y-3">
                 <div>
-                    <label for="guest-student-code" class="block text-sm font-medium">รหัสนักศึกษา</label>
+                    <label for="guest-student-code" class="inline-flex items-center gap-1.5 text-sm font-medium">
+                        <x-icon name="student-code" />
+                        รหัสนักศึกษา
+                    </label>
                     <input
                         id="guest-student-code"
                         type="text"
@@ -105,7 +108,10 @@
                     @error('student_code') <p class="mt-1 text-sm text-[var(--color-danger)]">{{ $message }}</p> @enderror
                 </div>
                 <div>
-                    <label for="guest-name" class="block text-sm font-medium">ชื่อ-นามสกุล</label>
+                    <label for="guest-name" class="inline-flex items-center gap-1.5 text-sm font-medium">
+                        <x-icon name="user" />
+                        ชื่อ-นามสกุล
+                    </label>
                     <input
                         id="guest-name"
                         type="text"
@@ -117,7 +123,10 @@
                 </div>
                 @if ($club->require_invite_code)
                     <div>
-                        <label for="guest-invite-code" class="block text-sm font-medium">รหัสสมัคร (เลข 6 ตัว)</label>
+                        <label for="guest-invite-code" class="inline-flex items-center gap-1.5 text-sm font-medium">
+                            <x-icon name="invite" />
+                            รหัสสมัคร (เลข 6 ตัว)
+                        </label>
                         <input
                             id="guest-invite-code"
                             type="text"
@@ -135,14 +144,24 @@
             <div class="mt-5 flex flex-col gap-2 sm:flex-row-reverse">
                 <button
                     type="button"
-                    class="btn-primary w-full sm:w-auto"
+                    class="btn-primary inline-flex w-full items-center justify-center gap-2 sm:w-auto"
                     wire:click="confirm"
                     wire:loading.attr="disabled"
                 >
-                    <span wire:loading.remove wire:target="confirm">ยืนยัน</span>
+                    <span wire:loading.remove wire:target="confirm" class="inline-flex items-center gap-2">
+                        <x-icon name="check" />
+                        ยืนยัน
+                    </span>
                     <span wire:loading wire:target="confirm">กำลังดำเนินการ…</span>
                 </button>
-                <button type="button" class="btn-secondary w-full sm:w-auto" wire:click="closeConfirm">ยกเลิก</button>
+                <button
+                    type="button"
+                    class="btn-secondary inline-flex w-full items-center justify-center gap-2 sm:w-auto"
+                    wire:click="closeConfirm"
+                >
+                    <x-icon name="x-mark" />
+                    ยกเลิก
+                </button>
             </div>
         </div>
     @endif
