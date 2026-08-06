@@ -1,4 +1,4 @@
-<div id="club-show-top" wire:poll.5s="refreshSeats" class="club-show">
+<div id="club-show-top" wire:poll.5s="refreshSeats" class="club-show" data-presence-club-id="{{ $club->id }}">
     @php
         $cover = $club->media->first();
         $initial = trim(\Illuminate\Support\Str::substr($club->name, 0, 1));

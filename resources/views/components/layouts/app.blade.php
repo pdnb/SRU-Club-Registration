@@ -9,7 +9,11 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 </head>
-<body class="min-h-dvh bg-[var(--color-background)] text-[var(--color-text)] antialiased">
+<body
+    class="min-h-dvh bg-[var(--color-background)] text-[var(--color-text)] antialiased"
+    data-presence
+    @if (! empty($presenceClubId)) data-club-id="{{ $presenceClubId }}" @endif
+>
     <header class="sticky top-0 z-30 border-b border-[var(--color-border)] bg-[var(--color-surface)]/95 backdrop-blur">
         <div class="mx-auto flex {{ !empty($wide) ? 'max-w-4xl' : 'max-w-2xl' }} items-center justify-between gap-3 px-4 py-3 md:px-6">
             <a href="{{ route('clubs.index') }}" class="text-base font-semibold text-[var(--color-primary)]">

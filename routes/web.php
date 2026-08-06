@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\SsoController;
 use App\Http\Controllers\ClubInviteCodePrintController;
 use App\Http\Controllers\ClubPrintQrController;
+use App\Http\Controllers\PresenceHeartbeatController;
 use App\Http\Middleware\EnsureStaffConsoleAccess;
 use App\Livewire\Auth\Login;
 use App\Livewire\Auth\PendingAccess;
@@ -18,6 +19,7 @@ use App\Livewire\Staff\ClubInviteCodesIndex as StaffClubInviteCodesIndex;
 use App\Livewire\Staff\ClubMembers as StaffClubMembers;
 use App\Livewire\Staff\ClubRosterIndex as StaffClubRosterIndex;
 use App\Livewire\Staff\Dashboard as StaffDashboard;
+use App\Livewire\Staff\Monitor as StaffMonitor;
 use App\Livewire\Staff\Rounds as StaffRounds;
 use App\Livewire\Staff\StudentDirectorySettings as StaffStudentDirectorySettings;
 use App\Livewire\Staff\Students as StaffStudents;
@@ -49,6 +51,9 @@ Route::post('/logout', function () {
     return redirect()->route('clubs.index');
 })->name('logout')->middleware('auth');
 
+Route::post('/presence/heartbeat', PresenceHeartbeatController::class)
+    ->name('presence.heartbeat');
+
 Route::get('/clubs', ClubIndex::class)->name('clubs.index');
 Route::get('/clubs/{club:slug}', ClubShow::class)->name('clubs.show');
 
@@ -67,6 +72,7 @@ Route::get('/wall', WallDashboard::class)->name('wall.show');
 
 Route::middleware(['auth', EnsureStaffConsoleAccess::class])->prefix('staff')->name('staff.')->group(function () {
     Route::get('/', StaffDashboard::class)->name('dashboard');
+    Route::get('/monitor', StaffMonitor::class)->name('monitor');
     Route::get('/rounds', StaffRounds::class)->name('rounds');
     Route::get('/years', StaffAcademicYears::class)->name('years');
     Route::redirect('/metrics', '/staff')->name('metrics');

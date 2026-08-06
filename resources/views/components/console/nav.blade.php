@@ -9,6 +9,12 @@
             'permission' => 'metrics.view',
         ],
         [
+            'label' => 'Monitor',
+            'route' => 'staff.monitor',
+            'route_pattern' => 'staff.monitor',
+            'permission' => 'metrics.view',
+        ],
+        [
             'label' => 'รายชื่อชมรม',
             'route' => 'staff.roster',
             'route_pattern' => 'staff.roster',
