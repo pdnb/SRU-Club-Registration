@@ -52,6 +52,8 @@ Production `.env` must **not** use local defaults.
 | `OIDC_EMAIL_DOMAIN` | university domain (e.g. `sru.ac.th`) |
 | `REVERB_*` / `VITE_REVERB_*` | production host, TLS scheme, strong secrets |
 
+JSON fallback (open-day backup list) is **not** an env driver. Configure via staff UI `/staff/system/student-directory` (`system.manage`): upload JSON, then enable the switch.
+
 - [ ] All keys above verified on the server
 - [ ] No secrets in git / CI logs
 - [ ] `.env` permissions restricted (e.g. `640`, owner deploy user)
@@ -172,6 +174,7 @@ php artisan up
 - [ ] Officer assign
 - [ ] Audit log entries for mutations
 - [ ] `/horizon` reachable only for authorized users
+- [ ] `/staff/system/student-directory` reachable for `system.manage` (upload + toggle smoke)
 
 ### Concurrency invariants (staging or controlled prod)
 
@@ -179,6 +182,23 @@ php artisan up
 - [ ] Idempotent double-submit does not create two seats
 - [ ] Cancel + waitlist promote under load
 - [ ] With virtual queue on: admit job runs; intents process after admit
+
+---
+
+## 6b. Open-day Student Directory JSON fallback
+
+Use when SIS is unstable. **Never** set `STUDENT_DIRECTORY_DRIVER=fake` in production.
+
+1. Before open (or as soon as SIS flaps): prepare a JSON array of students (`student_code`, `eligible`, `name`, …).
+2. Admin opens `/staff/system/student-directory`, uploads the file, confirms record count.
+3. Click **เปิด JSON fallback**. Guest pages show a warning banner while the switch is on.
+4. Resolve order: HTTP SIS first → on `STUDENT_DIRECTORY_UNAVAILABLE` only, look up the uploaded file. Codes missing from the file → `STUDENT_NOT_FOUND`.
+5. After SIS recovers: **ปิด fallback**, keep or replace the file for next incident.
+6. Optional later: resync profiles that registered via JSON/stale paths.
+
+- [ ] JSON prepared and validated offline
+- [ ] Upload + enable drill on staging (kill SIS URL / bad token)
+- [ ] Disable switch after recovery
 
 ---
 

@@ -47,6 +47,12 @@
             'permission' => 'users.manage',
         ],
         [
+            'label' => 'Student Directory',
+            'route' => 'staff.system.student-directory',
+            'route_pattern' => 'staff.system.student-directory',
+            'permission' => 'system.manage',
+        ],
+        [
             'label' => 'Audit Logs',
             'route' => 'staff.audit',
             'route_pattern' => 'staff.audit',

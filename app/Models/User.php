@@ -157,6 +157,8 @@ class User extends Authenticatable
             || $this->hasPermission('academic_years.manage')
             || $this->hasPermission('audit.view')
             || $this->hasPermission('students.view')
+            || $this->hasPermission('users.manage')
+            || $this->hasPermission('system.manage')
             || $this->canAccessOfficerTools();
     }
 

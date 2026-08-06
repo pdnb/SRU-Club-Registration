@@ -8,6 +8,7 @@ use App\Models\RegistrationIntent;
 use App\Models\User;
 use App\Services\Registration\RegistrationService;
 use App\Services\Registration\VirtualQueueService;
+use App\Services\Students\StudentDirectoryJsonFallback;
 use App\Services\Students\StudentIdentityService;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
@@ -156,6 +157,7 @@ class MyRegistration extends Component
             'registration' => $registration,
             'intent' => $intent,
             'canCancel' => $canCancel,
+            'jsonFallbackEnabled' => app(StudentDirectoryJsonFallback::class)->isEnabled(),
         ]);
     }
 
