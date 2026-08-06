@@ -357,6 +357,7 @@
                     @forelse ($clubs as $club)
                         @php
                             $quota = $club->quota;
+                            $cover = $club->media->first();
                             $remaining = $quota?->remaining() ?? 0;
                             $confirmed = $quota?->registered_count ?? 0;
                             $seatChipClass = $remaining === 0
@@ -366,7 +367,8 @@
                                 ? ($club->allow_waitlist ? 'เต็ม · รอคิว' : 'เต็ม')
                                 : 'เหลือ '.$remaining;
                             $clubEditHasErrors = $errors->has('clubEdits.'.$club->id.'.capacity')
-                                || $errors->has('clubEdits.'.$club->id.'.name');
+                                || $errors->has('clubEdits.'.$club->id.'.name')
+                                || $errors->has('clubMediaUploads.'.$club->id);
                         @endphp
 
                         <div
@@ -436,7 +438,7 @@
                                 class="pb-4"
                             >
                                 @if ($canManageClubs)
-                                    <div class="grid gap-3 sm:grid-cols-2">
+                                    <div class="mb-4 grid gap-3 sm:grid-cols-2">
                                         <div>
                                             <label for="name-{{ $club->id }}" class="field-label">ชื่อ</label>
                                             <input id="name-{{ $club->id }}" type="text" wire:model="clubEdits.{{ $club->id }}.name" class="field-input">
@@ -447,6 +449,87 @@
                                             @error('clubEdits.'.$club->id.'.capacity')
                                                 <p class="mt-1 text-sm text-[var(--color-danger)]" role="alert">{{ $message }}</p>
                                             @enderror
+                                        </div>
+                                    </div>
+
+                                    <div class="grid gap-4 rounded-md border border-border bg-surface p-4 md:grid-cols-[12rem_1fr]">
+                                        <div>
+                                            @if ($cover)
+                                                <img
+                                                    src="{{ $cover->url }}"
+                                                    alt="{{ $cover->title ?: $club->name }}"
+                                                    class="aspect-4/3 w-full rounded-md object-cover"
+                                                >
+                                            @else
+                                                <div class="flex aspect-4/3 w-full items-center justify-center rounded-md border border-dashed border-border bg-(--color-surface-muted,#f8fafc) text-sm text-text-muted">
+                                                    ยังไม่มีรูปปก
+                                                </div>
+                                            @endif
+                                        </div>
+
+                                        <div class="space-y-3">
+                                            <div>
+                                                <p class="text-sm font-medium">รูปปกชมรม</p>
+                                                <p class="mt-1 text-sm text-text-muted">
+                                                    รองรับ jpg, png, webp ขนาดไม่เกิน 5 MB
+                                                </p>
+                                            </div>
+
+                                            <div x-data="{ drag: false }">
+                                                <label for="cover-{{ $club->id }}" class="field-label">อัปโหลดรูปใหม่</label>
+                                                <div
+                                                    class="relative mt-1 rounded-md border-2 border-dashed border-border bg-surface-muted/40 transition"
+                                                    :class="drag ? 'border-(--color-cta) bg-(--color-cta-soft,rgba(59,130,246,0.08))' : ''"
+                                                    @dragenter.prevent="drag = true"
+                                                    @dragover.prevent="drag = true"
+                                                    @dragleave.prevent="drag = false"
+                                                    @drop.prevent="drag = false"
+                                                >
+                                                    <input
+                                                        id="cover-{{ $club->id }}"
+                                                        type="file"
+                                                        wire:model="clubMediaUploads.{{ $club->id }}"
+                                                        accept="image/jpeg,image/png,image/webp"
+                                                        class="absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0"
+                                                    >
+
+                                                    <div class="flex min-h-32 flex-col items-center justify-center gap-2 px-4 py-6 text-center">
+                                                        <p class="text-sm font-medium text-text">
+                                                            ลากรูปมาวางที่นี่ หรือกดเพื่อเลือกไฟล์
+                                                        </p>
+                                                        <p class="text-xs text-text-muted">
+                                                            รองรับ jpg, png, webp ขนาดไม่เกิน 5 MB
+                                                        </p>
+                                                    </div>
+                                                </div>
+
+                                                @error('clubMediaUploads.'.$club->id)
+                                                    <p class="mt-1 text-sm text-danger" role="alert">{{ $message }}</p>
+                                                @enderror
+                                            </div>
+
+                                            <div class="flex flex-wrap items-center gap-2">
+                                                <button
+                                                    type="button"
+                                                    class="btn-secondary cursor-pointer"
+                                                    wire:click="uploadClubCover({{ $club->id }})"
+                                                    wire:loading.attr="disabled"
+                                                    wire:target="clubMediaUploads.{{ $club->id }},uploadClubCover({{ $club->id }})"
+                                                >
+                                                    <span wire:loading.remove wire:target="clubMediaUploads.{{ $club->id }},uploadClubCover({{ $club->id }})">
+                                                        {{ $cover ? 'แทนที่รูปปก' : 'อัปโหลดรูปปก' }}
+                                                    </span>
+                                                    <span wire:loading wire:target="clubMediaUploads.{{ $club->id }},uploadClubCover({{ $club->id }})">
+                                                        กำลังอัปโหลด…
+                                                    </span>
+                                                </button>
+
+                                                @if (! empty($clubMediaUploads[$club->id] ?? null))
+                                                    <span class="text-sm text-text-muted">
+                                                        เลือกไฟล์แล้ว: {{ $clubMediaUploads[$club->id]->getClientOriginalName() }}
+                                                    </span>
+                                                @endif
+                                            </div>
                                         </div>
                                     </div>
 

@@ -6,6 +6,7 @@ use App\Livewire\Staff\Rounds;
 use App\Models\AcademicYear;
 use App\Models\AuditLog;
 use App\Models\Club;
+use App\Models\ClubMedia;
 use App\Models\ClubQuota;
 use App\Models\Permission;
 use App\Models\RegistrationRound;
@@ -13,6 +14,8 @@ use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Http\UploadedFile;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -255,6 +258,64 @@ class StaffRoundsTest extends TestCase
         ]);
     }
 
+    public function test_staff_can_upload_club_cover_from_rounds_page(): void
+    {
+        Storage::fake('public');
+
+        [$round, $club] = $this->makeRoundWithClub();
+        $staff = $this->makeUserWithPermissions('staff', [
+            'clubs.manage',
+            'quotas.manage',
+            'rounds.manage',
+        ]);
+
+        $this->actingAs($staff);
+
+        Livewire::test(Rounds::class)
+            ->set('roundId', $round->id)
+            ->set("clubMediaUploads.{$club->id}", $this->fakePngUpload())
+            ->call('uploadClubCover', $club->id)
+            ->assertHasNoErrors()
+            ->assertSet('flashMessage', 'อัปเดตรูปปก '.$club->name.' แล้ว');
+
+        $media = ClubMedia::query()->where('club_id', $club->id)->first();
+
+        $this->assertNotNull($media);
+        $this->assertSame('image', $media->type);
+        $this->assertSame($club->name, $media->title);
+        $this->assertStringContainsString('/storage/club-media/', $media->url);
+        Storage::disk('public')->assertExists(str_replace('/storage/', '', parse_url($media->url, PHP_URL_PATH) ?? ''));
+        $this->assertDatabaseHas('audit_logs', [
+            'actor_id' => $staff->id,
+            'action' => 'club.media_updated',
+            'auditable_id' => $club->id,
+        ]);
+    }
+
+    public function test_club_cover_upload_rejects_non_image_files(): void
+    {
+        Storage::fake('public');
+
+        [$round, $club] = $this->makeRoundWithClub();
+        $staff = $this->makeUserWithPermissions('staff', [
+            'clubs.manage',
+            'quotas.manage',
+            'rounds.manage',
+        ]);
+
+        $this->actingAs($staff);
+
+        Livewire::test(Rounds::class)
+            ->set('roundId', $round->id)
+            ->set("clubMediaUploads.{$club->id}", UploadedFile::fake()->create('cover.pdf', 100, 'application/pdf'))
+            ->call('uploadClubCover', $club->id)
+            ->assertHasErrors(["clubMediaUploads.{$club->id}" => 'image']);
+
+        $this->assertDatabaseMissing('club_media', [
+            'club_id' => $club->id,
+        ]);
+    }
+
     public function test_capacity_cannot_go_below_registered_count(): void
     {
         [$round, $club] = $this->makeRoundWithClub(capacity: 10, registered: 4);
@@ -343,5 +404,13 @@ class StaffRoundsTest extends TestCase
         $user->roles()->attach($role);
 
         return $user->fresh(['roles.permissions']);
+    }
+
+    private function fakePngUpload(): UploadedFile
+    {
+        return UploadedFile::fake()->createWithContent(
+            'cover.png',
+            base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a7x8AAAAASUVORK5CYII=')
+        );
     }
 }

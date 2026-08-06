@@ -4,6 +4,7 @@ namespace App\Livewire\Staff;
 
 use App\Models\AcademicYear;
 use App\Models\Club;
+use App\Models\ClubMedia;
 use App\Models\ClubQuota;
 use App\Models\RegistrationRound;
 use App\Services\Audit\AuditLogger;
@@ -15,11 +16,14 @@ use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
+use Livewire\Features\SupportFileUploads\WithFileUploads;
 
 #[Layout('components.layouts.console')]
 #[Title('จัดการรอบและชมรม')]
 class Rounds extends Component
 {
+    use WithFileUploads;
+
     public const STATUSES = ['draft', 'scheduled', 'waiting_room', 'open', 'closed', 'cancelled'];
 
     public ?int $roundId = null;
@@ -40,6 +44,9 @@ class Rounds extends Component
 
     /** @var array<int, array<string, mixed>> */
     public array $clubEdits = [];
+
+    /** @var array<int, mixed> */
+    public array $clubMediaUploads = [];
 
     public string $newName = '';
 
@@ -342,6 +349,57 @@ class Rounds extends Component
         $this->loadRound($this->round());
     }
 
+    public function uploadClubCover(int $clubId, AuditLogger $audit): void
+    {
+        $user = Auth::user();
+        abort_unless($user?->hasPermission('clubs.manage'), 403);
+
+        $club = Club::query()->with('media')->findOrFail($clubId);
+
+        $validated = $this->validate([
+            "clubMediaUploads.{$clubId}" => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+        ], [], [
+            "clubMediaUploads.{$clubId}" => 'รูปปกชมรม',
+        ]);
+
+        $upload = $validated['clubMediaUploads'][$clubId];
+
+        $path = $upload->store('club-media', 'public');
+        $url = asset('storage/'.$path);
+        $cover = $club->media->first();
+        $before = $cover?->only(['id', 'url', 'thumbnail_url', 'title', 'type']);
+
+        if ($cover) {
+            $cover->update([
+                'type' => 'image',
+                'url' => $url,
+                'thumbnail_url' => null,
+                'title' => $club->name,
+                'sort_order' => 0,
+            ]);
+        } else {
+            $cover = ClubMedia::query()->create([
+                'club_id' => $club->id,
+                'type' => 'image',
+                'url' => $url,
+                'thumbnail_url' => null,
+                'title' => $club->name,
+                'sort_order' => 0,
+            ]);
+        }
+
+        $audit->log($user, 'club.media_updated', $club, [
+            'media_id' => $cover->id,
+            'before' => $before,
+            'after' => $cover->fresh()->only(['id', 'url', 'thumbnail_url', 'title', 'type']),
+        ]);
+
+        unset($this->clubMediaUploads[$clubId]);
+        $this->resetValidation("clubMediaUploads.{$clubId}");
+        $this->loadRound($this->round()->fresh());
+        $this->flashMessage = 'อัปเดตรูปปก '.$club->name.' แล้ว';
+    }
+
     public function deleteClub(int $clubId, AuditLogger $audit): void
     {
         $user = Auth::user();
@@ -373,7 +431,7 @@ class Rounds extends Component
         $clubs = collect();
         if ($round) {
             $clubs = Club::query()
-                ->with('quota')
+                ->with(['quota', 'media'])
                 ->where('registration_round_id', $round->id)
                 ->orderBy('sort_order')
                 ->orderBy('name')
@@ -428,7 +486,7 @@ class Rounds extends Component
 
         $this->clubEdits = [];
         $clubs = Club::query()
-            ->with('quota')
+            ->with(['quota', 'media'])
             ->where('registration_round_id', $round->id)
             ->get();
 

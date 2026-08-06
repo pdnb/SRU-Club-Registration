@@ -33,4 +33,6 @@ Register / waitlist opens a **bottom sheet** with club name, consequence copy (1
 
 ## Imagery
 
-Logo optional inline near title — not a full-bleed hero, not an inset marketing card collage.
+Logo or club media may appear as a single column-width cover above the title when available. Keep it inside the standard content column with the same flat campus UI language.
+
+Do not turn club detail into a marketing hero. No full-bleed hero, no inset marketing card collage.
