@@ -231,7 +231,7 @@ class ClubShow extends Component
         if (! $roundOpen) {
             return [
                 'type' => 'disabled',
-                'label' => 'ปิดรับสมัครแล้ว',
+                'label' => 'ปิดรับสมัคร',
                 'banner' => 'ชมรมนี้ยังไม่เปิดรับสมัครในขณะนี้',
             ];
         }
