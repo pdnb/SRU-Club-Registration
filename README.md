@@ -11,6 +11,7 @@ Students register as guests (student code + name — no password). Staff, office
 - SQLite locally · MySQL 8 + Redis + Horizon + Reverb for production
 - Design system: [`design-system/club-registration/MASTER.md`](design-system/club-registration/MASTER.md)
 - Domain contract: [`docs/`](docs/)
+- Architecture overview: [`docs/assets/system-architecture-infographic.png`](docs/assets/system-architecture-infographic.png)
 
 ## Quick start
 

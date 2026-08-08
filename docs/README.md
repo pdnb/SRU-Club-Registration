@@ -4,6 +4,12 @@ Schema and domain contract for a high-concurrency university club registration s
 
 **This folder is the domain contract.** The Laravel Livewire application at the repo root implements these invariants. App setup: root [`README.md`](../README.md).
 
+## System architecture
+
+![สถาปัตยกรรมระบบ Club Registration](assets/system-architecture-infographic.png)
+
+Layers: Clients (guest / staff / Wall TV) → Auth (OIDC SSO, Student Directory, Sanctum) → App (Livewire + `RegistrationService` + virtual queue) → Infra (Redis, Horizon, Reverb) → Data (MySQL 8).
+
 ## Implementation status
 
 | Area | Status |
@@ -41,6 +47,8 @@ Schema and domain contract for a high-concurrency university club registration s
 
 | File | Purpose |
 |------|---------|
+| [assets/system-architecture-infographic.png](assets/system-architecture-infographic.png) | System architecture infographic (clients → auth → app → infra → data) |
+| [assets/club-registration-infographic.png](assets/club-registration-infographic.png) | Guest registration steps infographic (QR → form → confirm → status) |
 | [intent/guest-club-registration.md](intent/guest-club-registration.md) | Confirmed product intent (guest registration) |
 | [specs/guest-club-registration.md](specs/guest-club-registration.md) | Feature spec |
 | [intent/student-directory-resilience.md](intent/student-directory-resilience.md) | Confirmed product intent (SIS outage resilience) |
